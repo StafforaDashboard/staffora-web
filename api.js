@@ -3,16 +3,18 @@ window.STAFFORA_EARLY_ACCESS = false;
 window.StafforaAPI = (function () {
   var API = window.STAFFORA_API;
   var tokenKey = "staffora_token";
-  var staffPwKey = "staffora_staff_pw";
+  var staffPwKey = "staffora_staff_session"; // signiertes Staff-Token (8 h) – das Passwort wird nie gespeichert
   var staffFlag = "staffora_staff_ok";
 
   function token() { try { return localStorage.getItem(tokenKey) || ""; } catch (e) { return ""; } }
   function setToken(t) {
     try { if (t) localStorage.setItem(tokenKey, t); else localStorage.removeItem(tokenKey); } catch (e) {}
   }
-  function getStaffPw() { try { return localStorage.getItem(staffPwKey) || ""; } catch (e) { return ""; } }
+  // Altlast entfernen: frühere Versionen hatten das Staff-Passwort im Browser gespeichert
+  try { localStorage.removeItem("staffora_staff_pw"); } catch (e) {}
+  function getStaffPw() { try { return sessionStorage.getItem(staffPwKey) || ""; } catch (e) { return ""; } }
   function setStaffPw(p) {
-    try { if (p) localStorage.setItem(staffPwKey, p); else localStorage.removeItem(staffPwKey); } catch (e) {}
+    try { if (p) sessionStorage.setItem(staffPwKey, p); else sessionStorage.removeItem(staffPwKey); } catch (e) {}
   }
   function headers(json) {
     var h = { Accept: "application/json" };
@@ -20,7 +22,7 @@ window.StafforaAPI = (function () {
     var t = token();
     if (t) h["Authorization"] = "Bearer " + t;
     var pw = getStaffPw();
-    if (pw) h["X-Staff-Password"] = pw;
+    if (pw) h["X-Staff-Session"] = pw;
     var ak = getAccessKey();
     if (ak) h["X-Staffora-Access-Key"] = ak;
     return h;
@@ -110,6 +112,14 @@ window.StafforaAPI = (function () {
   }
   return {
     getToken: token, setToken: setToken, readToken: readTokenFromUrl,
+    /** Absolute Adresse beim Bot (für Bilder unter /files/…) */
+    abs: function (p) { p = String(p || ""); return /^https?:\/\//i.test(p) ? p : API.replace(/\/$/, "") + p; },
+    /** Geschützte Datei (z. B. Kartenvorschau) als Objekt-URL laden */
+    blobUrl: async function (path) {
+      var res = await fetch(API.replace(/\/$/, "") + path, { headers: headers(false), credentials: "omit", mode: "cors" });
+      if (!res.ok) throw new Error("Vorschau nicht verfügbar");
+      return URL.createObjectURL(await res.blob());
+    },
     getAccessKey: getAccessKey, setAccessKey: setAccessKey, validateAccessKey: validateAccessKey, hasAccess: hasAccess,
     ping: function () { return req("/api/health", { timeout: 8000 }); },
     systemStatus: function (gid) { return req("/api/guilds/" + gid + "/system-status"); },
@@ -120,7 +130,7 @@ window.StafforaAPI = (function () {
     login: login,
     me: function () { return req("/api/me"); },
     get: function (path) { return req(path); },
-    post: function (path, body) { return req(path, { method: "POST", body: body || {} }); },
+    post: function (path, body, timeout) { return req(path, { method: "POST", body: body || {}, timeout: timeout }); },
     del: function (path) { return req(path, { method: "DELETE" }); },
     put: function (path, body) { return req(path, { method: "PUT", body: body || {} }); },
     patch: function (path, body) { return req(path, { method: "PATCH", body: body || {} }); },
@@ -164,6 +174,19 @@ window.StafforaAPI = (function () {
       return req("/api/staff-portal/blacklist/remove", { method: "POST", body: { guildId: guildId } });
     },
     staffErrors: function () { return req("/api/staff-portal/errors"); },
+    staffPayOverview: function () { return req("/api/staff-portal/pay/overview"); },
+    staffPayBankConfirm: function (reference, cents) { return req("/api/staff-portal/pay/bank-confirm", { method: "POST", body: { reference: reference, cents: cents } }); },
+    staffSystem: function () { return req("/api/staff-portal/system"); },
+    staffSystemCheck: function () { return req("/api/staff-portal/system/check", { method: "POST", body: {} }); },
+    staffSystemSettings: function (body) { return req("/api/staff-portal/system/settings", { method: "PUT", body: body }); },
+    staffSystemWebhook: function (url) { return req("/api/staff-portal/system/webhook", { method: "PUT", body: { url: url } }); },
+    staffSystemCopyright: function () { return req("/api/staff-portal/system/copyright", { method: "POST", body: {} }); },
+    staffSystemChangelog: function (version) { return req("/api/staff-portal/system/changelog", { method: "POST", body: { version: version || "" } }); },
+    staffSystemPanelSend: function () { return req("/api/staff-portal/system/panel/send", { method: "POST", body: {} }); },
+    staffSystemMessageAdd: function (m) { return req("/api/staff-portal/system/messages", { method: "POST", body: m }); },
+    staffSystemMessageUpdate: function (id, m) { return req("/api/staff-portal/system/messages/" + encodeURIComponent(id), { method: "PATCH", body: m }); },
+    staffSystemMessageDelete: function (id) { return req("/api/staff-portal/system/messages/" + encodeURIComponent(id), { method: "DELETE" }); },
+    staffPayRefund: function (orderId, reason) { return req("/api/staff-portal/pay/refund", { method: "POST", body: { orderId: orderId, reason: reason } }); },
     staffInvite: function (guildId) {
       return req("/api/staff-portal/invite", { method: "POST", body: { guildId: guildId } });
     },
@@ -177,6 +200,10 @@ window.StafforaAPI = (function () {
       return req("/api/staff-portal/premium/" + encodeURIComponent(userId));
     },
     staffRoster: function () { return req("/api/staff-portal/roster"); },
+    staffAccessRequests: function () { return req("/api/staff-portal/access-requests"); },
+    staffAccessResolve: function (id, status) {
+      return req("/api/staff-portal/access-requests/" + encodeURIComponent(id) + "/resolve", { method: "POST", body: { status: status === "approved" ? "approved" : "denied" } });
+    },
     uploadMusic: function (guildId, filename, dataBase64) {
       return req("/api/guilds/" + guildId + "/music/upload", {
         method: "POST", timeout: 180000,
@@ -190,8 +217,12 @@ window.StafforaAPI = (function () {
       });
     },
     staffPasswordLogin: function (password) {
-      return req("/api/staff-portal/login", { method: "POST", body: { password: password } }).then(function (data) {
-        if (data && (data.token || data.ok)) setStaffPw(password);
+      var H = window.StafforaHuman;
+      var human = H ? H.siteKey(API).then(function (k) { return H.token(k, "staff_login"); }) : Promise.resolve("");
+      return human.then(function (cfToken) {
+        return req("/api/staff-portal/login", { method: "POST", body: { password: password, cfToken: cfToken } });
+      }).then(function (data) {
+        if (data && data.token) setStaffPw(data.token);
         return data;
       });
     },

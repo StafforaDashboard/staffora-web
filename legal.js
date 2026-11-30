@@ -17,6 +17,9 @@
   var banner = document.getElementById('legalBanner');
   if (banner && gaps.length) banner.hidden = false;
   var up = document.getElementById('legalUpdated');
-  if (up) up.textContent = String(L.updated || '').trim() || 'noch nicht eingetragen';
+  // Stand: Eintrag aus site-config.json, sonst der Stand aus consent.js (Datenschutz-Hinweis)
+  var policy = window.StafforaConsent && window.StafforaConsent.policy;
+  var fallback = policy ? new Date(policy + 'T12:00:00').toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' }) : 'noch nicht eingetragen';
+  if (up) up.textContent = String(L.updated || '').trim() || fallback;
   document.getElementById('year') && (document.getElementById('year').textContent = String(new Date().getFullYear()));
 })();

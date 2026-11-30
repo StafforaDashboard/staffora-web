@@ -2,12 +2,15 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.discordapp.com https://media.discordapp.net https://staffora.apps.bot-hosting.cloud; media-src 'self' blob: https://staffora.apps.bot-hosting.cloud; font-src 'self' data:; connect-src 'self' https://staffora.apps.bot-hosting.cloud https://*.bot-hosting.cloud; base-uri 'self'; form-action 'self' https://discord.com; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Impressum – Staffora</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#06060c">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/site.css?v=scene1">
+<link rel="stylesheet" href="/site.css?v=ui4">
+<script src="/consent.js?v=1"></script>
 </head>
 <body data-required="operatorName,street,city,email">
 <div class="sky" aria-hidden="true"></div>
@@ -44,8 +47,11 @@
   <h2>Hinweis</h2>
   <p>Diese Seite ist eine Vorlage. Sie enthält nur Angaben, die der Betreiber selbst einträgt. Ob und welche Angaben im Einzelfall Pflicht sind, hängt vom Betreiber und vom Angebot ab und ist vom Betreiber selbst zu prüfen. Es handelt sich nicht um Rechtsberatung.</p>
   <p>Stand: <span id="legalUpdated"></span></p>
+  <h2 id="copyright">Urheberrecht</h2>
+  <p>© 2026 Staffora. Alle Rechte vorbehalten. Website, Dashboard und Bot – Quellcode, Design, Texte, Grafiken sowie Name und Logo „Staffora“ – sind urheberrechtlich geschützt. Kopieren, Verändern, Weitergeben oder der Betrieb eigener Kopien ist ohne schriftliche Erlaubnis nicht gestattet. Die Nutzung des Bots über Discord und der Website im Browser ist erlaubt.</p>
+  <p>Fremde Bestandteile (zum Beispiel discord.js, Express, FFmpeg, die Schriften Bricolage Grotesque und Onest) stehen unter ihren eigenen Lizenzen. Die vollständige Übersicht steht im <a href="/COPYRIGHT.md">Copyright-Hinweis</a>. „Discord“ ist eine Marke von Discord Inc.; Staffora steht in keiner Verbindung zu Discord Inc.</p>
 </main>
-<footer class="footer"><div class="wrap"><span>© <span id="year">2026</span> Staffora</span><nav aria-label="Fußzeile"><a href="/">Startseite</a><a href="/datenschutz.html">Datenschutz</a></nav></div></footer>
+<footer class="footer"><div class="wrap"><span>© <span id="year">2026</span> Staffora · Website, Dashboard und Bot. Alle Rechte vorbehalten. <a href="#copyright">Copyright</a></span><nav aria-label="Fußzeile"><a href="/">Startseite</a><a href="/datenschutz.html">Datenschutz</a><a href="#cookies" data-consent-open>Cookie-Einstellungen</a></nav></div></footer>
 </div>
 <script src="/legal.js"></script>
 </body>

@@ -38,15 +38,23 @@ function paintWebhookCard() {
 }
 
 const C=[
-['home','Übersicht','Status, Module und Hinweise'],
+['home','Dashboard','Server, Module und Aktivität'],
 ['ranglaufbahn','Ranglaufbahn','Gruppen, Rollen & Permissions'],
 ['embeds','Embeds','Nachrichten im Staffora-Layout'],
 ['teamsperre','Teamsperre','Bewerbungen sperren'],
 ['testphase','Testphase','Erinnerungen und Rolle danach'],
 ['temprollen','Temp-Rollen','Rollen auf Zeit'],
+['autoroles','Auto-Rollen','Rollen beim Beitritt'],
 ['honeypot','Honeypot','Falle für Bots und Raider'],
-['rollenpanel','Rollen-Panel','Rollen selbst zuweisen'],
-['allgemein','Allgemein / General','Sprache und Grunddaten'],
+['rollenpanel','Self-Roles','Rollen selbst holen: Menü, Buttons, Reaktionen'],
+['permrollen','Perm-Rollen','Rollen bleiben beim Wiederbeitritt'],
+['privatvc','Private Sprachkanäle','Eigener Sprachkanal mit Steuerung'],
+['serverstats','Server-Statistik','Zahlen als Kanalnamen'],
+['geburtstage','Geburtstage','Gratulieren und Rolle für den Tag'],
+['einladungen','Einladungen','Wer hat wen eingeladen'],
+['starboard','Starboard','Beliebte Nachrichten sammeln'],
+['youtube','YouTube','Neue Videos automatisch posten'],
+['allgemein','Allgemein','Sprache und Grunddaten'],
 ['module','Module','Alle Module einzeln an/aus'],
 ['tickets','Tickets','Ticket-Arten, Panel, Fragen, Rechte'],
 ['warteraum','Warteraum','Voice-Support, Musik, Join2Create'],
@@ -58,15 +66,24 @@ const C=[
 ['duty','Duty & Clock','Duty-Panel, Rolle, Zeittracking'],
 ['abmeldung','Abmeldung','Dauer, Gründe, Rollen, Bestätigung'],
 ['feedback','Feedback','Panel, Log, Sticky'],
+['complaints','Beschwerden','Team-Beschwerden über ein Panel'],
 ['tasks','Aufgaben','Panel, Manager, Permissions'],
 ['database','Database','Panel und Manager'],
 ['factions','Fraktionen','Announce, Log, Verwaltung'],
 ['houses','Häuser','Hausliste, Häuser verwalten, Kauf-Buttons'],
 ['icnames','IC-Namen','Eintragen, Suchen, Löschung nach Teamkick'],
 ['moderation','Moderation','Logs und Command-Permissions'],
+['sanktionen','Sperren & Unban','Discord- und Ingame-Bans, Anträge'],
 ['records','Strafregister','Gründe und Maßnahmen'],
+['automod','AutoMod','Links, Großbuchstaben, Wörter'],
 ['security','Security','Anti-Nuke, Anti-Raid, Externe Apps'],
 ['welcome','Welcome / Leave','Eigene Nachrichten und Kanäle'],
+['medien','Bilder & Medien','Bilder, GIFs, Musik und Ansagen'],
+['zugriff','Dashboard-Zugriff','Rollen und Personen mit Rechten'],
+['teamdash','Team-Dashboard','Eigener Bereich für dein Team'],
+['botprofil','Bot-Profil','Name, Bild, Banner und Bio nur hier (Premium)'],
+['premium','Plan & Premium','Free, Premium, Custom Bot, Partner'],
+['custombot','Custom Bot','Eigener Bot mit eigenem Token'],
 ['verify','Verify','Gate, Rollen, Panel'],
 ['interview','Interview','Fragen und Punkte'],
 ['suggest','Suggest','Kanal und Rechte'],
@@ -81,17 +98,33 @@ const C=[
 ['ic','IC Panel','Zugriff und Logs'],
 ['icmod','IC Moderation','Warn / Kick / Ban Panel + Log'],
 ['sticky','Sticky','Nachricht bleibt unten im Kanal'],
-['logs','Logs','Zentrale Log-Kanäle']
+['logview','Log-Verlauf','Alle Logs und Fehler des Servers'],
+['logs','Logs','Zentrale Log-Kanäle'],
+['stats','Statistiken','Mitglieder, Tickets und Team'],
+['staffteam','Staffora Team','Zugriffsanfragen für diesen Server']
 ];
-const GROUPS=[
-['Start', ['home']],
-['Server', ['allgemein','module','logs','embeds','sticky']],
-['Support', ['tickets','warteraum','admincall','offices']],
-['Team', ['ranglaufbahn','teamlist','team','duty','abmeldung','feedback','tasks','interview','teamsperre','testphase','temprollen']],
-['Moderation', ['moderation','records','security','database','icmod','honeypot']],
-['Community', ['welcome','verify','suggest','giveaway','xp','partner','rollenpanel']],
-['RP & IC', ['factions','houses','icnames','rp','ausweis','fly','unban','dizzy','ic']]
+/* Navigation in vier Gruppen. [Seite, Name] = einzelne Seite · [Name, Symbol, [Seiten]] = ausklappbarer Bereich */
+const NAV=[
+['Übersicht', [['home','Dashboard'],['stats','Statistiken']]],
+['Konfiguration', [['allgemein','Allgemein'],['Design','palette',['embeds','sticky','welcome','medien']],['module','Module'],['Rollen & Rechte','key',['ranglaufbahn','rollenpanel','permrollen','temprollen','autoroles']]]],
+['Systeme', [
+  ['Tickets & Support','headset',['tickets','warteraum','admincall','offices','feedback','complaints']],
+  ['Bewerbungen','clipboard',['applications','interview','teamsperre','testphase']],
+  ['Teamverwaltung','users',['teamdash','team','teamlist','duty','abmeldung','tasks','xp','database']],
+  ['Moderation','shield',['moderation','records','automod','honeypot','icmod']],
+  ['Roleplay','flag',['rp','factions','houses','icnames','ausweis','fly','dizzy','ic']],
+  ['Unban','ban',['sanktionen','unban']],
+  ['Community','chat',['verify','suggest','giveaway','partner','privatvc','serverstats','geburtstage','einladungen','starboard','youtube']]
+]],
+['Verwaltung', [['staffteam','Staffora Team'],['Premium','zap',['premium','botprofil','custombot']],['Servereinstellungen','sliders',['logview','logs','security','zugriff']]]]
 ];
+/* Seiten je Bereich: Pfadanzeige, Modul-Karten der Startseite, „welche Gruppe ist offen“ */
+const GROUPS=[];
+NAV.forEach(([g, items]) => {
+  const singles = [];
+  items.forEach(it => { if (it.length === 3) GROUPS.push([it[0], it[2]]); else singles.push(it[0]); });
+  if (singles.length) GROUPS.push([g, singles]);
+});
 const F=(title,desc,items)=>[title,desc,'fields',items];
 const R=(title,desc,items)=>[title,desc,'roles',items];
 const S=(title,desc,items)=>[title,desc,'switches',items];
@@ -100,7 +133,19 @@ const L=(title,desc,items)=>[title,desc,'listedit',items];
 const K=(title,desc,coll)=>[title,desc,'collection',[coll]]; // Karten-Liste mit „… erstellen“ (siehe COLL)
 
 const templates={
+stats:[],
+staffteam:[],
 home:[],
+sanktionen:[],
+medien:[],
+zugriff:[],
+premium:[],
+custombot:[],
+teamdash:[
+  S('Modul','Das Team-Dashboard ist ein eigener Bereich für dein Team unter /team/ der Website: Beiträge der Leitung, Teamliste mit Rängen, Dienst, Abwesenheiten, Verwarnungen und „Mein Bereich“ mit dem Fortschritt zum nächsten Rang. Wer in der Ranglaufbahn eine Rolle hat, kommt automatisch hinein.',['Team-Dashboard']),
+  R('Zusätzlicher Zugang','Diese Rollen kommen auch ohne Rang ins Team-Dashboard (nur ansehen). Was jemand ändern darf (befördern, verwarnen, Beiträge schreiben …), legst du in der Ranglaufbahn bei den Permissions fest.',['Team-Dashboard Zugriff'])
+],
+botprofil:[],
 ranglaufbahn:[
   S('Modul','Die Ranglaufbahn gilt für /team, /uprank, /downrank, Bewerbungen, Interviews, Tickets und Activity Checks.',['Teamverwaltung'])
 ],
@@ -115,13 +160,19 @@ testphase:[
   F('Kanäle','',['Testphase-Log|testphase-logs|select','Testphase-Erinnerungs-Kanal|testphase|select']),
   R('Entscheider','Admins dürfen immer.',['Testphase Manager'])
 ],
+autoroles:[
+  S('Auto-Rollen','',['Auto-Rollen aktiv','Auto-Rolle: Bots überspringen']),
+  R('Rollen','',['Auto-Rolle']),
+  F('Verzögerung','',['Auto-Rolle Verzögerung (Sekunden)|0'])
+],
 temprollen:[
   S('Modul','',['Temp-Rollen']),
   F('Log','',['Temp-Log|temprollen-logs|select']),
 ],
 embeds:[
   S('Modul','Schaltet die Embed-Seite und den Slash-Command /say an oder aus.',['Embeds & Say']),
-  F('Embed','Nachricht im Staffora-Layout. Emoji-Platzhalter: {check} {warn} {online} {ticket}.',['Embed-Titel||text','Embed-Text||area','Embed-Farbe|#8b5cf6','Embed-Kanal||select']),
+  K('Nachrichten','Beliebig viele Nachrichten im Staffora-Layout, jede mit Titel, Text, Farbe, Feldern, Bildern und Buttons. Der Staffora-Platzhalter bleibt immer unten.','embedMessages'),
+  F('Schnell-Embed','Eine einzelne einfache Nachricht im Staffora-Layout. Emoji-Platzhalter: {check} {warn} {online} {ticket}.',['Embed-Titel||text','Embed-Text||area','Embed-Farbe|#8b5cf6','Embed-Kanal||select']),
   B('Senden','',['Embed senden'])
 ],
 honeypot:[
@@ -132,9 +183,40 @@ honeypot:[
 ],
 rollenpanel:[
   S('Modul','',['Rollen-Panel']),
-  F('Panel','',['Auswahl-Panel-Kanal||select','Rollen-Panel Titel|Rollen','Rollen-Panel Text|Wähle deine Rollen','Rollen-Panel Modus|Mehrfach|enum']),
-  R('Rollen','Nur sichere Rollen (ohne Admin-/Mod-Rechte) werden angeboten.',['Rollen-Panel Rollen']),
-  B('Panel','',['Rollen-Panel senden'])
+  K('Self-Roles-Panels','Mitglieder holen sich Rollen selbst – per Auswahlmenü, Buttons oder Reaktion. Erst ein Panel erstellen, Rollen wählen, dann senden. Erneutes Senden ersetzt die alte Nachricht.','selfRolePanels')
+],
+permrollen:[
+  S('Modul','Perm-Rollen: Wer den Server verlässt und wieder beitritt, bekommt diese Rollen zurück.',['Perm-Rollen']),
+  S('Verhalten','Aus = nur die unten gewählten Rollen werden gemerkt.',['Alle sicheren Rollen merken']),
+  R('Rollen','Diese Rollen werden beim Verlassen gemerkt und beim Wiederbeitritt zurückgegeben. Rollen mit Admin-/Mod-Rechten werden aus Sicherheitsgründen nie automatisch zurückgegeben.',['Perm-Rollen Rollen']),
+  F('Einstellungen','',['Perm-Rollen merken (Tage)|0','Perm-Rollen-Log|perm-rollen-log|select'])
+],
+privatvc:[
+  S('Modul','Wer den Beitritts-Kanal betritt, bekommt einen eigenen Sprachkanal. Im Kanal-Chat steuert der Besitzer: sperren mit Wartebereich und Beitrittsanfragen, Limit, Name, Besitzer abgeben, rauswerfen und sperren. Leere Kanäle werden gelöscht.',['Private Sprachkanäle']),
+  F('Kanäle','Der Bot braucht „Kanäle verwalten“ und „Mitglieder verschieben“. Ohne Kategorie landen die Kanäle in der Kategorie des Beitritts-Kanals.',['Privat-VC Beitritts-Voice||select','Privat-VC Kategorie||select']),
+  F('Namen & Qualität','Platzhalter: %DISPLAY_NAME%, %USERNAME%, %USER_GLOBAL_NAME%. Die Bitrate wird auf das Maximum deines Boost-Levels begrenzt.',['Privat-VC Name|🔊 %DISPLAY_NAME%','Privat-VC Wartebereich-Name|⏳ Warten · %DISPLAY_NAME%','Privat-VC Bitrate (kbps)|64']),
+  R('Dauerhafter Zugang','Diese Rollen kommen in jeden privaten Kanal, können ihn steuern und werden nie gesperrt – gedacht für Moderation.',['Privat-VC Zugriff'])
+],
+serverstats:[
+  S('Modul','Sprachkanäle, deren Name eine Zahl zeigt – zum Beispiel Mitglieder oder offene Tickets. Beitreten kann niemand. Discord erlaubt nur wenige Umbenennungen, deshalb aktualisieren sich die Zahlen höchstens alle 5 Minuten.',['Server-Statistik'])
+],
+geburtstage:[
+  S('Modul','Mitglieder tragen mit /geburtstag setzen ihren Geburtstag ein. Am Tag gratuliert der Bot einmal zur eingestellten Uhrzeit (Zeitzone unter Allgemein) und gibt bis zum Folgetag die Rolle.',['Geburtstage']),
+  F('Gratulation','Platzhalter: %USER% (Erwähnung), %NAME%, %AGE% (nur wenn das Jahr eingetragen ist), %SERVER%.',['Geburtstags-Kanal|geburtstage|select','Geburtstags-Nachricht|Alles Gute zum Geburtstag, %USER%! 🎂','Geburtstags-Uhrzeit|9']),
+  F('Rolle','Optional. Rollen mit Admin-/Mod-Rechten werden nie vergeben.',['Geburtstags-Rolle|Geburtstagskind|select'])
+],
+einladungen:[
+  S('Modul','Zählt, wer wen eingeladen hat – Beitritte, Abgänge und die Rangliste (/einladungen). Der Bot braucht dafür „Server verwalten“. Gezählt wird ab dem Einschalten.',['Einladungs-Tracking']),
+  F('Log','Platzhalter: %USER%, %INVITER%, %INVITES% (Einladungen des Einladenden), %CODE%, %SERVER%.',['Einladungs-Log|einladungen|select','Einladungs-Nachricht|%USER% ist beigetreten – eingeladen von %INVITER% (%INVITES% Einladungen).'])
+],
+starboard:[
+  S('Modul','Nachrichten mit genug Reaktionen des eingestellten Emojis landen im Starboard-Kanal – mit Text, Bild und Link zur Nachricht.',['Starboard']),
+  F('Starboard','Emoji: ein normales Emoji wie ⭐ oder ein Server-Emoji als <:name:id>.',['Starboard-Kanal|starboard|select','Starboard-Emoji|⭐','Starboard-Mindestanzahl|3']),
+  S('Verhalten','Aus = die eigene Reaktion der Person, die geschrieben hat, zählt nicht.',['Eigene Sterne zählen'])
+],
+youtube:[
+  S('Modul','Der Bot prüft alle 10 Minuten die YouTube-Kanäle und postet neue Videos. Kein API-Key nötig. Beim ersten Abruf merkt er sich nur die vorhandenen Videos.',['YouTube-Benachrichtigungen']),
+  K('YouTube-Kanäle','Je YouTube-Kanal ein Eintrag mit Discord-Kanal, Ping-Rolle und Text.','ytFeeds')
 ],
 allgemein:[
   F('Grunddaten','Sprache, Zeitzone und der Name in den Titeln der Panels und Protokolle (leer oder „Staffora“ = Staffora Bot).',['Sprache|de|select','System-Name|Staffora Bot','Zeitzone|Europe/Berlin','Log-Kanal|system-logs|select'])
@@ -146,6 +228,7 @@ tickets:[
   S('Modul','Tickets an/aus.',['Tickets']),
   K('Ticket-Panels','Erst ein Panel erstellen, dann öffnest du es und stellst Kanal, Titel, Text und Kategorien ein. Jedes Panel kann in einen eigenen Kanal.','ticketPanels'),
   K('Kategorien','Die Themen, aus denen Mitglieder beim Öffnen wählen. Jede Kategorie hat eigene Rollen, Discord-Kategorie und Texte.','ticketTypes'),
+  K('Snippets','Vorbereitete Antworten für das Team. Im Ticket mit /snippet auswählen und senden.','ticketSnippets'),
   F('Allgemein','Log, Support-Rolle und Sperre für alle Tickets.',['Ticket-Log|ticket-logs|select','Support-Rolle|Support|select','Ticket-Blacklist-Rolle|Ticket-Blacklist|select']),
   F('Ticket-KI','Antwortet im Ticket auf Fragen der Person, die es geöffnet hat. Aus = die KI schreibt nie. Sobald das Team das Ticket übernimmt, hält sie sich raus. Der API-Key steht in der Bot-Konfiguration (.env). Pro Kategorie lässt sich die KI zusätzlich abschalten.',['Ticket-KI|Aus|enum']),
   F('Limits','',['Ticket-Limit pro User|3','Ticket-Limit Fenster Stunden|24']),
@@ -221,6 +304,13 @@ feedback:[
   F('Panel & Log','',['Feedback-Kanal|feedback|select','Feedback-Log|feedback-logs|select']),
   B('Panel','',['Feedback-Panel senden'])
 ],
+complaints:[
+  S('Beschwerden','',['Beschwerden aktiv']),
+  F('Panel','',['Beschwerde-Kanal|beschwerden|select','Beschwerde-Panel-Titel|Team-Beschwerde','Beschwerde-Panel-Text||area']),
+  F('Tickets','',['Beschwerde-Kategorie||select']),
+  R('Rollen','',['Beschwerde Support-Rolle']),
+  B('Panel','',['Beschwerde-Panel senden'])
+],
 tasks:[
   S('Modul','',['Aufgaben']),
   F('Panel','',['Aufgaben-Panel|tasks|select']),
@@ -267,36 +357,20 @@ stats:[
 ],
 security:[
   S('Module','',['Security','Anti-Nuke','Anti-Raid']),
-  F('Allgemein','',[
+  F('Allgemein','Limits, Zeitfenster, Strafen und deren Dauer stellst du in den Regel-Karten oben ein.',[
     'Security-Log|security-logs|select',
-    'Security Standard-Aktion|Strip roles|enum',
-    'Security Timeout Minuten|10',
-    'Externe Apps deaktivieren|An|enum',
-    'Anti-Nuke Fenster Sekunden|10'
+    'Quarantäne-Rolle||select',
+    'Externe Apps deaktivieren|An|enum'
   ]),
   R('Whitelist','',['Security Whitelist Rolle']),
-  F('Anti-Nuke','Pro Modul An/Aus, Limit und Aktion.',[
-    'Nuke Channel Delete|An|enum','Nuke Channel Delete Limit|3','Nuke Channel Delete Aktion|Strip roles|enum',
-    'Nuke Channel Create|An|enum','Nuke Channel Create Limit|5','Nuke Channel Create Aktion|Strip roles|enum',
-    'Nuke Role Delete|An|enum','Nuke Role Delete Limit|3','Nuke Role Delete Aktion|Strip roles|enum',
-    'Nuke Role Create|An|enum','Nuke Role Create Limit|5','Nuke Role Create Aktion|Strip roles|enum',
-    'Nuke Ban|An|enum','Nuke Ban Limit|3','Nuke Ban Aktion|Ban|enum',
-    'Nuke Kick|An|enum','Nuke Kick Limit|5','Nuke Kick Aktion|Kick|enum',
-    'Nuke Webhook|An|enum','Nuke Webhook Limit|2','Nuke Webhook Aktion|Remove|enum',
-    'Nuke Bot Add|An|enum','Nuke Bot Add Limit|1','Nuke Bot Add Aktion|Kick|enum',
-    'Nuke Integration|An|enum','Nuke Integration Limit|1','Nuke Integration Aktion|Remove|enum',
-    'Nuke Guild Update|An|enum','Nuke Guild Update Limit|2','Nuke Guild Update Aktion|Strip roles|enum'
-  ]),
-  F('Anti-Raid','',[
-    'Raid Join Wave|An|enum','Raid Join Limit|15','Raid Join Fenster|10','Raid Join Aktion|Kick|enum',
-    'Raid Account Age|An|enum','Raid Min Account Tage|7','Raid Account Age Aktion|Kick|enum',
-    'Raid Message Spam|An|enum','Raid Spam Limit|8','Raid Spam Fenster|5','Raid Spam Aktion|Timeout|enum',
-    'Raid Mention Spam|An|enum','Raid Mention Limit|5','Raid Mention Aktion|Timeout|enum',
-    'Raid Lockdown|An|enum'
+  S('Ghost-Ping-Schutz','',['Ghost-Ping-Schutz aktiv','Ghost-Ping im Kanal melden','Ghost-Ping im Security-Log melden']),
+  F('Ghost-Ping','',['Ghost-Ping Zeitfenster Sekunden|600','Ghost-Ping Aktion|Nur melden|enum','Ghost-Ping Limit|3']),
+  F('Join Guard','Wörter für die Regel „Verbotener Name“ (Anti-Raid: Beitritte), mit Komma getrennt. Groß-/Kleinschreibung und Sonderzeichen spielen keine Rolle.',[
+    'Raid Verbotene Namen'
   ])
 ],
 welcome:[
-  S('Modul','',['Welcome/Leave']),
+  S('Nachrichten','',['Welcome-Nachricht aktiv','Leave-Nachricht aktiv']),
   F('Kanäle','',['Welcome-Kanal|welcome|select','Leave-Kanal|leave|select']),
   F('Texte','Platzhalter: {user} (Erwähnung) {userName} {userId} {server} {memberCount}',['Welcome Titel|Willkommen!','Welcome Text||area','Leave Titel|Tschüss','Leave Text||area','Welcome Ping|An|enum'])
 ],
@@ -304,6 +378,7 @@ verify:[
   S('Modul','',['Verify']),
   F('Panel & Rollen','',['Verify-Kanal|verify|select']),
   R('Rollen','',['Verify Rolle geben','Unverified Rolle']),
+  S('Beitritt','',['Unverified bei Beitritt vergeben']),
   B('Panel','',['Verify-Panel senden'])
 ],
 interview:[
@@ -311,9 +386,17 @@ interview:[
   L('Fragen','',['interviewQuestions']),
   F('Punkte','',['Interview Punkte Richtig|2','Interview Punkte Fast|1','Interview Punkte Falsch|0'])
 ],
+automod:[
+  S('Modul','',['AutoMod']),
+  S('Filter','Welche Regeln greifen und wie hart, stellst du in der Karte „AutoMod: Regeln“ ein.',['AutoMod Filter aktiv']),
+  F('Verbotene Wörter','',['AutoMod Verbotene Wörter||area']),
+  R('Ausnahmen','',['AutoMod Ausnahme-Rollen']),
+  F('Log','',['AutoMod-Log||select'])
+],
 suggest:[
   S('Modul','',['Suggest']),
-  F('Kanal','',['Suggest-Kanal|suggestions|select']),
+  F('Kanal','',['Suggest-Kanal|suggestions|select','Suggest-Log|suggestions-log|select']),
+  S('Ablauf','Diskussions-Thread je Vorschlag, Begründung beim Annehmen oder Ablehnen, Nachricht an den Ersteller.',['Suggest Diskussions-Thread','Suggest Thread nach Entscheidung löschen','Suggest Begründung abfragen','Suggest Ersteller per DM informieren','Suggest Anonym erlauben','Suggest Eigene Stimme erlauben']),
   R('Rechte','',['Suggest Einreichen Rolle','Suggest Annehmen Rolle']),
   L('Kategorien','z.B. Ingame, Discord, Team — Hinzufügen drücken',['suggestCategories'])
 ],
@@ -364,7 +447,8 @@ partner:[
 ausweis:[
   S('Modul','',['Ausweis']),
   F('Kanäle','',['Ausweis-Kanal|ausweis|select','Ausweis-Log|ausweis-logs|select','Ausweis Request-Kanal|ausweis-request|select']),
-  R('Rechte','',['Ausweis Annehmen Rolle']),
+  F('Antrag','Aus = Ausweise werden ohne Prüfung sofort ausgestellt. Einzelne Arten lassen sich unten bei „Ausweis-Arten“ auch einzeln auf „ohne Prüfung“ stellen.',['Antrag erforderlich|An|enum']),
+  R('Rechte','Annehmen: prüft und entscheidet über Anträge. Beantragen: nur Personen mit einer dieser Rollen dürfen überhaupt einen Ausweis beantragen (leer = alle).',['Ausweis Annehmen Rolle','Ausweis Beantragen Rolle']),
   K('Ausweis-Arten','Jede Art hat eigene Felder (höchstens 5). Der Personalausweis bleibt immer erhalten.','ausweisTypes'),
   B('Panel','',['Ausweis-Panel senden'])
 ],
@@ -401,6 +485,7 @@ icmod:[
   R('Rechte','',['IC Mod-Rolle','IC Log Remove Rolle']),
   B('Panel','',['IC-Mod-Panel senden'])
 ],
+logview:[],
 logs:[
   S('Modul','',['Audit-Log']),
   F('Audit-Log','Sammelt Aufnahmen, Beförderungen, Teamkicks, Rollen- und Namensänderungen sowie Admin-Aktionen mit Akteur, Person und Zeit in einem Kanal. Ohne Kanal ist der Audit-Log aus.',['Audit-Log-Kanal|audit-logs|select','Rollenänderungen loggen|An|enum','Namensänderungen loggen|An|enum','Admin-Aktionen loggen|An|enum']),
@@ -410,7 +495,7 @@ logs:[
 
 const KEY_MAP = {
   "Teamliste-Titel":"teamlistTitle","Team-Log":"teamLogChannelId","Team-Warns bis Auto-Kick":"teamWarnKickAt","Duty-Panel-Titel":"dutyPanelTitle","Duty-Panel-Text":"dutyPanelText","Duty Pflicht für Übernehmen":"requireDutyToClaim",
-  "Database-Log":"databaseLogChannelId","Security Timeout Minuten":"securityTimeoutMinutes","Interview Punkte Richtig":"interviewPointsCorrect","Interview Punkte Fast":"interviewPointsAlmost","Interview Punkte Falsch":"interviewPointsWrong",
+  "Database-Log":"databaseLogChannelId","Security Timeout Minuten":"securityTimeoutMinutes","Quarantäne-Rolle":"securityQuarantineRoleId","Interview Punkte Richtig":"interviewPointsCorrect","Interview Punkte Fast":"interviewPointsAlmost","Interview Punkte Falsch":"interviewPointsWrong",
   "Suggest Einreichen Rolle":"suggestSubmitRoleIds","XP Uprank Kanal":"xpAnnounceChannelId","Server-Stats Kanal":"serverStatsChannelId","RP Announce":"rpAnnounceChannelId","Unban-Log":"unbanRequestChannelId",
   "Dizzy Control Kanal":"ingameDizzyChannelId","Dizzy Log":"dizzyLogChannelId","Stats Tickets":"statsShowTickets","Stats Support":"statsShowSupport","Stats Duty":"statsShowDuty",
   "Audit-Log-Kanal":"auditLogChannelId","Rollenänderungen loggen":"auditLogRoles","Namensänderungen loggen":"auditLogNicknames","Admin-Aktionen loggen":"auditLogAdmin","Alle Rollen loggen":"auditLogAllRoles",
@@ -418,12 +503,12 @@ const KEY_MAP = {
   "Testphase-Rolle":"testphaseRoleId","Rolle nach Testphase":"testphasePassRoleId","Testphase Dauer (Tage)":"testphaseDays","Testphase Erinnerungen (Tage)":"testphaseReminderDays","Testphase Auto-Pass":"testphaseAutoPass","Testphase-Log":"testphaseLogChannelId","Testphase-Erinnerungs-Kanal":"testphaseNotifyChannelId","Testphase Manager":"testphaseManagerRoleIds",
   "Temp-Log":"tempRoleLogChannelId","Embed-Titel":"embedTitle","Embed-Text":"embedText","Embed-Farbe":"embedColor","Embed-Kanal":"embedChannelId",
   "Honeypot-Kanal":"honeypotChannelId","Honeypot Strafe":"honeypotStrafe","Honeypot Timeout Minuten":"honeypotTimeoutMin","Honeypot DM":"honeypotDm","Honeypot-Log":"honeypotLogChannelId","Honeypot Ausnahme-Rolle":"honeypotIgnoreRoleIds",
-  "Auswahl-Panel-Kanal":"rolePanelChannelId","Rollen-Panel Titel":"rolePanelTitle","Rollen-Panel Text":"rolePanelText","Rollen-Panel Modus":"rolePanelModus","Rollen-Panel Rollen":"rolePanelRoleIds",
+  "Auswahl-Panel-Kanal":"rolePanelChannelId","Rollen-Panel Titel":"rolePanelTitle","Rollen-Panel Text":"rolePanelText","Rollen-Panel Modus":"rolePanelModus","Rollen-Panel Rollen":"rolePanelRoleIds","Alle sicheren Rollen merken":"permRolesAll","Perm-Rollen Rollen":"permRoleIds","Perm-Rollen merken (Tage)":"permRolesDays","Perm-Rollen-Log":"permRolesLogChannelId","Privat-VC Beitritts-Voice":"pvHubChannelId","Privat-VC Kategorie":"pvCategoryId","Privat-VC Name":"pvName","Privat-VC Wartebereich-Name":"pvWaitName","Privat-VC Bitrate (kbps)":"pvBitrate","Privat-VC Zugriff":"pvAccessRoleIds","Team-Dashboard Zugriff":"teamDashRoleIds","Geburtstags-Kanal":"bdayChannelId","Geburtstags-Rolle":"bdayRoleId","Geburtstags-Nachricht":"bdayMessage","Geburtstags-Uhrzeit":"bdayHour","Einladungs-Log":"inviteLogChannelId","Einladungs-Nachricht":"inviteMessage","Starboard-Kanal":"starboardChannelId","Starboard-Emoji":"starboardEmoji","Starboard-Mindestanzahl":"starboardMin","Eigene Sterne zählen":"starboardSelf",
 
   "Stats Titel":"serverStatsTitle","Status-Panel Kanal":"serverStatsChannelId","Status-Panel Titel":"serverStatsTitle","Status-Panel Text":"serverStatsDescription","Status-Panel Owner":"serverStatsOwner","Status-Panel Max Spieler":"serverStatsMaxPlayers","Stats-Rollen":"statsManageRoleIds","Server Name":"serverStatsServerName","Server Online":"serverStatsOnline",
   "Players":"serverStatsPlayers","Max Players":"serverStatsMaxPlayers","Owner Roblox":"serverStatsOwnerRoblox",
   "Ingame Webhook Log":"ingameWebhookChannelId",
-  "Suggest Kategorien":"suggestCategories",
+  "Suggest Kategorien":"suggestCategories","Suggest-Log":"suggestLogChannelId","Suggest Diskussions-Thread":"suggestThreads","Suggest Thread nach Entscheidung löschen":"suggestThreadDelete","Suggest Begründung abfragen":"suggestReasons","Suggest Ersteller per DM informieren":"suggestNotifyUser","Suggest Anonym erlauben":"suggestAnonymous","Suggest Eigene Stimme erlauben":"suggestSelfVote",
   "Nuke Channel Delete":"nukeChannelDeleteEnabled","Nuke Channel Delete Limit":"nukeChannelDeleteLimit","Nuke Channel Delete Aktion":"nukeChannelDeleteAction",
   "Nuke Channel Create":"nukeChannelCreateEnabled","Nuke Channel Create Limit":"nukeChannelCreateLimit","Nuke Channel Create Aktion":"nukeChannelCreateAction",
   "Nuke Role Delete":"nukeRoleDeleteEnabled","Nuke Role Delete Limit":"nukeRoleDeleteLimit","Nuke Role Delete Aktion":"nukeRoleDeleteAction",
@@ -435,7 +520,7 @@ const KEY_MAP = {
   "Nuke Integration":"nukeIntegrationEnabled","Nuke Integration Limit":"nukeIntegrationLimit","Nuke Integration Aktion":"nukeIntegrationAction",
   "Nuke Guild Update":"nukeGuildUpdateEnabled","Nuke Guild Update Limit":"nukeGuildUpdateLimit","Nuke Guild Update Aktion":"nukeGuildUpdateAction",
   "Raid Join Wave":"raidJoinEnabled","Raid Join Limit":"raidJoinLimit","Raid Join Fenster":"raidJoinWindowSec","Raid Join Aktion":"raidJoinAction",
-  "Raid Account Age":"raidAccountAgeEnabled","Raid Min Account Tage":"raidMinAccountDays","Raid Account Age Aktion":"raidAccountAgeAction",
+  "Raid Account Age":"raidAccountAgeEnabled","Raid Kein Avatar":"raidNoAvatarEnabled","Raid Kein Avatar Aktion":"raidNoAvatarAction","Raid Verbotene Namen":"raidBadNames","Raid Verbotene Namen Aktion":"raidBadNamesAction","Raid Min Account Tage":"raidMinAccountDays","Raid Account Age Aktion":"raidAccountAgeAction",
   "Raid Message Spam":"raidSpamEnabled","Raid Spam Limit":"raidSpamLimit","Raid Spam Fenster":"raidSpamWindowSec","Raid Spam Aktion":"raidSpamAction",
   "Raid Mention Spam":"raidMentionEnabled","Raid Mention Limit":"raidMentionLimit","Raid Mention Aktion":"raidMentionAction",
   "Raid Lockdown":"raidLockdownEnabled","Anti-Nuke Fenster Sekunden":"antiNukeWindowSec",
@@ -456,9 +541,9 @@ const KEY_MAP = {
   "Aufgaben Manager":"tasksManagerRoleIds","Aufgaben Claim":"tasksClaimRoleIds",
   "Teamliste-Rollen":"teamlistRoleIds","Team Invite Rolle":"teamInviteRoleIds","Team Kick Rolle":"teamKickRoleIds",
   "Ban Rolle":"banRoleIds","Kick Rolle":"kickRoleIds","Timeout Rolle":"timeoutRoleIds",
-  "Warn Rolle":"warnRoleIds","Softban Rolle":"softbanRoleIds","Security Whitelist Rolle":"securityWhitelistRoleIds",
+  "Warn Rolle":"warnRoleIds","Softban Rolle":"softbanRoleIds","Security Whitelist Rolle":"securityWhitelistRoleIds","Ghost-Ping-Schutz aktiv":"ghostPingEnabled","Ghost-Ping im Kanal melden":"ghostPingNotify","Ghost-Ping im Security-Log melden":"ghostPingLog","Ghost-Ping Zeitfenster Sekunden":"ghostPingMaxAgeSec","Ghost-Ping Aktion":"ghostPingAction","Ghost-Ping Limit":"ghostPingLimit",
   "Verify Rolle geben":"verifyRoleIds","Unverified Rolle":"unverifiedRoleIds","Suggest Annehmen Rolle":"suggestReviewRoleIds",
-  "Giveaway Rolle":"giveawayRoleIds","Ausweis Annehmen Rolle":"ausweisStaffRoleIds","Unban Annehmen Rolle":"unbanAcceptRoleIds",
+  "Giveaway Rolle":"giveawayRoleIds","Ausweis Annehmen Rolle":"ausweisStaffRoleIds","Ausweis Beantragen Rolle":"ausweisApplyRoleIds","Unban Annehmen Rolle":"unbanAcceptRoleIds",
   "Büro-Log":"officeLogChannelId","Fly-Anfragekanal":"flyNametagChannelId","Fly-Staff-Kanal":"flyNametagStaffChannelId","Fly-Abschluss-Kanal":"flyNametagCompletedChannelId","Fly-Log":"flyNametagLogChannelId","Fly Staff-Rolle":"flyNametagStaffRoleIds","Fly-Panel-Titel":"flyNametagPanelTitle","Fly-Panel-Text":"flyNametagPanelText","Strafregister-Log":"recordsLogChannelId",
   "Sprache":"language","Kategorien mehrfach wählbar":"officeCategoryMulti","System-Name":"systemName","Log-Kanal":"logChannelId","Zeitzone":"timezone",
   "Admin-Rolle":"adminRoleIds","Staff-Rolle":"staffRoleIds","Mod-Rolle":"modRoleIds",
@@ -493,10 +578,11 @@ const KEY_MAP = {
   "Mod-Log":"modLogChannelId",
   "Warn Permission":"permWarnRoleIds","Kick Permission":"permKickRoleIds","Ban Permission":"permBanRoleIds",
   "Timeout Permission":"permTimeoutRoleIds","Softban Permission":"permSoftbanRoleIds","Note Permission":"permNoteRoleIds",
+  "AutoMod Filter aktiv":"autoModEnabled","AutoMod Links löschen":"autoModDeleteLinks","AutoMod Max. Großbuchstaben (%)":"autoModMaxCaps","AutoMod Verbotene Wörter":"autoModWords","AutoMod Ausnahme-Rollen":"autoModIgnoreRoleIds",
   "AutoMod-Log":"autoModLogChannelId","Strafregister-Log":"recordsLogChannelId","Security-Log":"securityLogChannelId",
   "Externe Apps deaktivieren":"securityDisableExternalApps","Externe-Apps Rolle":"securityExternalAppsRoleIds",
   "Anti-Nuke":"antiNukeEnabled","Anti-Raid":"antiRaidEnabled","Backup Whitelist-Rolle":"backupWhitelistRoleIds",
-  "Welcome-Kanal":"welcomeChannelId","Leave-Kanal":"leaveChannelId","Auto-Rolle":"autoRoleIds",
+  "Welcome-Kanal":"welcomeChannelId","Leave-Kanal":"leaveChannelId","Auto-Rolle":"autoRoleIds","Beschwerden aktiv":"complaintEnabled","Beschwerde-Kanal":"complaintPanelChannelId","Beschwerde-Panel-Titel":"complaintPanelTitle","Beschwerde-Panel-Text":"complaintPanelText","Beschwerde-Kategorie":"complaintCategoryId","Beschwerde Support-Rolle":"complaintSupportRoleIds","Auto-Rollen aktiv":"autoRolesEnabled","Auto-Rolle: Bots überspringen":"autoRoleSkipBots","Auto-Rolle Verzögerung (Sekunden)":"autoRoleDelaySec","Welcome-Nachricht aktiv":"welcomeEnabled","Leave-Nachricht aktiv":"leaveEnabled","Unverified bei Beitritt vergeben":"verifyAutoUnverified",
   "Welcome Titel":"welcomeTitle","Welcome Text":"welcomeText","Welcome Ping":"welcomePing",
   "Leave Titel":"leaveTitle","Leave Text":"leaveText",
   "Verify-Kanal":"verifyChannelId","Verify-Rolle":"verifyRoleIds","Unverified-Rolle":"unverifiedRoleId",
@@ -508,7 +594,7 @@ const KEY_MAP = {
   "RP-Announce-Kanal":"rpAnnounceChannelId","RP Start Titel":"rpStartTitle","RP Start Text":"rpStartText",
   "RP Stop Titel":"rpStopTitle","RP Ping aktiv":"rpPingEnabled","RP Ping-Rolle (Start)":"rpPingRoleIds","RP Ping-Rolle (Stopp)":"rpStopPingRoleIds","RP Manager":"rpManagerRoleIds","RP Start-Zeit":"rpScheduleStart","RP Stop-Zeit":"rpScheduleStop","RP Zeitzone (Minuten zu UTC)":"rpScheduleUtcOffsetMin","RP Stop Text":"rpStopText",
   "Stats-Panel-Kanal":"serverStatsChannelId","Stats-Kanal":"teamStatsChannelId","Server Code":"serverStatsCode","Server Name":"serverStatsServerName",
-  "Ausweis-Kanal":"ausweisChannelId","Ausweis-Log":"ausweisLogChannelId","Ausweis Request-Kanal":"ausweisRequestChannelId",
+  "Ausweis-Kanal":"ausweisChannelId","Ausweis-Log":"ausweisLogChannelId","Ausweis Request-Kanal":"ausweisRequestChannelId","Antrag erforderlich":"ausweisRequireApplication",
   "Ausweis Annehmen":"ausweisStaffRoleIds","Max. Zusatz-Ausweise":"ausweisMaxExtra",
   "Appeals aktiv":"unbanRequestEnabled","Nur bei aktivem Ban":"unbanRequireActiveBan","Appeal-Log":"unbanRequestChannelId",
   "Appeal Manager":"unbanManagerRoleIds",
@@ -525,7 +611,7 @@ const KEY_MAP = {
 
 const MODULE_MAP = {
   "Embeds & Say":"embedBuilder","Status & RP":"statusPanel",
-  "Häuser":"houses","IC-Namen":"icNames","Teamsperre":"teamsperre","Testphase":"testphase","Temp-Rollen":"tempRoles","Honeypot":"honeypot","Rollen-Panel":"rolePanel",
+  "Häuser":"houses","IC-Namen":"icNames","Teamsperre":"teamsperre","Testphase":"testphase","Temp-Rollen":"tempRoles","Honeypot":"honeypot","Rollen-Panel":"rolePanel","Perm-Rollen":"permRoles","Private Sprachkanäle":"privateVoice","Server-Statistik":"statChannels","Team-Dashboard":"teamDashboard","Geburtstage":"birthdays","Einladungs-Tracking":"inviteTracker","Starboard":"starboard","YouTube-Benachrichtigungen":"youtube",
   "Tickets":"tickets","Warteraum":"warteraum","Admin Call":"adminCall","Büros":"offices","Duty":"duty",
   "Bewerbungen":"applications","Teamverwaltung":"team","Security":"security","AutoMod":"automod","XP":"xp",
   "Verify":"verify","Welcome/Leave":"welcomeLeave","Audit-Log":"auditLog","Partner":"partner","Fraktionen":"factions","Ausweis":"ausweis","Fly & Nametag":"flyNametag","Sticky":"sticky",
@@ -539,7 +625,7 @@ const PANEL_CHANNEL = {
   "adminCall":"adminCallPanelChannelId","admincall":"adminCallPanelChannelId","admin_call":"adminCallPanelChannelId",
   "applications":"bewerbungPanelChannelId","bewerbung":"bewerbungPanelChannelId","app":"bewerbungPanelChannelId",
   "duty":"dutyPanelChannelId","online_admin":"dutyPanelChannelId",
-  "feedback":"feedbackChannelId","tasks":"tasksPanelChannelId",
+  "feedback":"feedbackChannelId","complaint":"complaintPanelChannelId","tasks":"tasksPanelChannelId",
   "database":"databasePanelChannelId","teamlist":"teamlistChannelId","team_list":"teamlistChannelId",
   "abmeldung":"abmeldungPanelChannelId","abmelden":"abmeldungPanelChannelId","abmeldenPanel":"abmeldenPanelChannelId",
   "verify":"verifyChannelId","hausliste":"hauslisteChannelId","ic_names":"icNamePanelChannelId",
@@ -554,7 +640,7 @@ const PANEL_MAP = {
   "Ticket-Panel senden":"tickets","XP-Rangliste senden":"xp_panel","Admin-Call-Panel senden":"adminCall","Bewerbungs-Panel senden":"applications",
   "Sticky senden":"dizzySticky","Stats-Panel senden":"serverStats","Duty-Panel senden":"duty",
   "Feedback-Panel senden":"feedback","Aufgaben-Panel senden":"tasks","Database-Panel senden":"database",
-  "Teamliste senden":"teamlist","Abmelde-Panel senden":"abmelden","Verify-Panel senden":"verify",
+  "Teamliste senden":"teamlist","Abmelde-Panel senden":"abmelden","Verify-Panel senden":"verify","Beschwerde-Panel senden":"complaint",
   "Hausliste senden":"hausliste","IC-Namen-Panel senden":"ic_names","Ausweis-Panel senden":"ausweis","Fly-Panel senden":"fly","Panel senden":"applications","IC-Mod-Panel senden":"modpanel","Ingame-Panel senden":"modpanel","IC-Panel senden":"modpanel","Mod-Panel senden":"modpanel"
 };
 
@@ -591,9 +677,13 @@ function $(id){ return document.getElementById(id); }
 function escapeHtml(s){
   return String(s||'').replace(/[&<>"']/g, m=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
 }
+function infoTip(text){
+  const t = String(text == null ? '' : text).replace(/<[^>]*>/g,'').replace(/"/g,'&quot;').trim();
+  return t ? '<button type="button" class="info" data-tip="' + t + '" aria-label="' + t + '">i</button>' : '';
+}
 function formatMembers(n){
   if (n == null || n === '' || isNaN(Number(n))) return '';
-  return Number(n).toLocaleString('de-DE') + ' Mitglieder';
+  return Number(n).toLocaleString(LOC()) + ' Mitglieder';
 }
 
 const ICON = {
@@ -607,7 +697,6 @@ const ICON = {
   star: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>',
   chevron: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>'
 };
-const GROUP_ICON = { 'Start': 'home', 'Server': 'server', 'Support': 'support', 'Team': 'team', 'Moderation': 'shield', 'Community': 'chat', 'RP & IC': 'star' };
 
 /* Linien-Icons der Seitenleiste (nur Dekoration, Beschriftung steht daneben) */
 const NAV_PATH = {
@@ -633,6 +722,7 @@ const NAV_PATH = {
   flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
   idcard: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.6-1.6 1.8-2.4 3-2.4s2.4.8 3 2.4M14 10h4M14 14h3"/>',
   shield: '<path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/>',
+  filter: '<path d="M4 5h16l-6 8v6l-4-2v-4z"/>',
   book: '<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>',
   lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
   heart: '<path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.4A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/>',
@@ -652,14 +742,18 @@ const NAV_PATH = {
   hourglass: '<path d="M6 3h12M6 21h12M7 3c0 5 5 6 5 9s-5 4-5 9M17 3c0 5-5 6-5 9s5 4 5 9"/>',
   drop: '<path d="M12 3c3 4 6 6 6 10a6 6 0 0 1-12 0c0-4 3-6 6-10z"/>',
   tag: '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.2"/>',
-  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+  bars: '<path d="M5 20V10M12 20V4M19 20v-7"/>',
+  badge: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6 1.2 0 2.3.3 3.2.9"/><path d="M17.5 12l3 1v2.5c0 2-1.3 3.4-3 4-1.7-.6-3-2-3-4V13z"/>',
+  palette: '<path d="M12 3a9 9 0 0 0 0 18c1.2 0 2-.8 2-1.8 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7" r="1"/>',
+  key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/>'
 };
 const NAV_ICON = {
-  home:'home', ranglaufbahn:'trend', embeds:'layout', teamsperre:'pause', testphase:'flask', temprollen:'hourglass', honeypot:'drop', rollenpanel:'tag',
+  home:'home', ranglaufbahn:'trend', embeds:'layout', teamsperre:'pause', testphase:'flask', temprollen:'hourglass', autoroles:'users', complaints:'flag', logview:'book', honeypot:'drop', rollenpanel:'tag', permrollen:'key', privatvc:'mic', serverstats:'trend', medien:'palette', zugriff:'lock', botprofil:'idcard', teamdash:'users', premium:'zap', custombot:'terminal', geburtstage:'calendar', einladungen:'link', starboard:'chat', youtube:'bell',
   allgemein:'sliders', module:'grid', tickets:'ticket', warteraum:'headset', admincall:'bell', offices:'building', applications:'clipboard', teamlist:'list',
   team:'users', duty:'clock', abmeldung:'calendar', feedback:'chat', tasks:'checks', database:'database', factions:'flag', houses:'home', icnames:'idcard',
-  moderation:'shield', records:'book', security:'lock', welcome:'heart', verify:'verify', interview:'mic', suggest:'bulb', giveaway:'gift', xp:'zap',
-  rp:'radio', partner:'link', ausweis:'idcard', fly:'plane', unban:'ban', dizzy:'eye', ic:'terminal', icmod:'alert', sticky:'pin', logs:'file'
+  moderation:'shield', sanktionen:'ban', records:'book', automod:'filter', security:'lock', welcome:'heart', verify:'verify', interview:'mic', suggest:'bulb', giveaway:'gift', xp:'zap',
+  rp:'radio', partner:'link', ausweis:'idcard', fly:'plane', unban:'ban', dizzy:'eye', ic:'terminal', icmod:'alert', sticky:'pin', logs:'file', stats:'bars', staffteam:'badge'
 };
 function navIcon(id){
   const p = NAV_PATH[NAV_ICON[id]];
@@ -674,6 +768,7 @@ function paintSaveState(force){
   const text = { clean: 'Alles gespeichert', dirty: 'Ungespeicherte Änderungen', saving: 'Speichert …', error: 'Nicht gespeichert' }[mode];
   document.querySelectorAll('.save-state').forEach(el => { el.dataset.state = mode; el.textContent = text; });
   const d = $('discardAll'); if (d) d.hidden = !dirty;
+  document.body.classList.toggle('has-changes', dirty || mode === 'saving' || mode === 'error');
   document.querySelectorAll('.nav-link').forEach(x => x.classList.toggle('is-dirty', state.dirtyCats.has(x.dataset.cat)));
 }
 function markDirty(){
@@ -693,12 +788,15 @@ function setExtraDirty(name, on){
   else if (!isDirty()) state.dirtyCats.clear();
   paintSaveState();
 }
+/* Zahlen- und Datumsformat folgt der Sprache (i18n.js) */
+function LOC(){ return (window.StafforaI18n && window.StafforaI18n.locale) || 'de-DE'; }
 function onPanelEdit(ev){
   const el = ev.target;
   if (!el || !el.getAttribute || (el.closest && el.closest('.rc-root, .live-block, .file-upload-block'))) return;
   const k = el.getAttribute('data-key');
   if (!k || !/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)) return;
   state.pending[k] = el.value === '' ? null : el.value;
+  if (k === 'language' && window.StafforaI18n) StafforaI18n.set(el.value);
   markDirty();
 }
 window.addEventListener('beforeunload', (e) => { if (isDirty()) { e.preventDefault(); e.returnValue = ''; } });
@@ -770,8 +868,8 @@ function setServerMeta(g){
     }
     const iconEl = btn.querySelector('.server-icon');
     if (iconEl) {
-      if (g.icon) {
-        iconEl.innerHTML = '<img src="'+escapeHtml(g.icon)+'" alt="" style="width:100%;height:100%;border-radius:inherit;object-fit:cover">';
+      if (consentImg(g.icon)) {
+        iconEl.innerHTML = '<img src="'+escapeHtml(consentImg(g.icon))+'" alt="" style="width:100%;height:100%;border-radius:inherit;object-fit:cover">';
       } else {
         iconEl.textContent = (name||'S').charAt(0).toUpperCase();
       }
@@ -793,37 +891,51 @@ function moduleKeyForCat(catId){
   const key = CAT_MODULE[catId];
   return key || '';
 }
+/** Modul sofort ein-/ausschalten und speichern (kein extra „Speichern“). Bei Fehler wird zurückgesetzt. */
+async function setModule(key, on){
+  if (!state.guildId || !API || !API.getToken || !API.getToken()) { toast('Bitte erst anmelden und einen Server wählen', 'err'); return false; }
+  if (!state.modules) state.modules = {};
+  const prev = state.modules[key];
+  state.modules[key] = on;
+  try { buildNav(); } catch (_) {}
+  try {
+    await API.patchModules(state.guildId, { [key]: on });
+    toast(on ? 'Modul aktiviert' : 'Modul ausgeschaltet');
+    return true;
+  } catch (e) {
+    if (prev === undefined) delete state.modules[key]; else state.modules[key] = prev;
+    try { buildNav(); } catch (_) {}
+    toast(e && e.message ? String(e.message).slice(0, 140) : 'Speichern fehlgeschlagen', 'err');
+    return false;
+  }
+}
 function paintModuleBanner(catId){
   const panel = $('settingsPanel'); if (!panel) return;
   const old = panel.querySelector('.mod-banner'); if (old) old.remove();
+  panel.classList.remove('module-off');
   const key = moduleKeyForCat(catId);
   const heading = panel.querySelector('.settings-heading');
   if (!key || !heading) return;
-  const c = C.find(x => x[0] === catId);
   const on = (state.modules || {})[key] !== false;
-  const CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-  const OFF = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg>';
+  panel.classList.toggle('module-off', !on);
   const el = document.createElement('div');
   el.className = 'mod-banner'; el.dataset.on = on ? '1' : '0'; el.dataset.module = key;
-  el.innerHTML = `<span class="mb-ico">${on ? CHECK : OFF}</span>` +
-    `<div class="mb-text"><b>${on ? 'Modul aktiviert' : 'Modul deaktiviert'}</b><p>${on ? 'Das Modul „' + escapeHtml(c ? c[1] : 'Dieses') + '“ ist auf diesem Server eingeschaltet.' : 'Der Bot nutzt diese Funktion erst, wenn du das Modul aktivierst.'}</p></div>` +
-    `<button type="button" class="btn ${on ? 'btn-danger' : 'btn-primary'}" id="modToggle">${on ? 'Deaktivieren' : 'Aktivieren'}</button>`;
+  el.innerHTML = '<div class="mb-text"><b>' + (on ? 'Modul aktiv' : 'Modul ausgeschaltet') + '</b>' +
+    '<p>' + (on ? 'Das Modul läuft auf diesem Server.' : 'Im Bot nicht nutzbar. Deine Einstellungen bleiben gespeichert.') + '</p></div>' +
+    '<button type="button" class="btn ' + (on ? 'btn-outline' : 'btn-primary') + '" id="modToggle">' + (on ? 'Deaktivieren' : 'Aktivieren') + '</button>';
   heading.insertAdjacentElement('afterend', el);
-  // Die Karte „Modul“ mit genau diesem einen Schalter wäre doppelt: ausblenden, der Hinweis übernimmt sie
+  // Die Karte „Modul“ mit genau diesem einen Schalter wäre doppelt: ausblenden
   panel.querySelectorAll('.settings-card').forEach(card => {
     const tg = card.querySelectorAll('.toggle');
     if (tg.length === 1 && tg[0].getAttribute('data-switch') === key) card.classList.add('is-redundant');
+    else tg.forEach(t => { if (t.getAttribute('data-switch') === key && t.closest('.setting-row')) t.closest('.setting-row').classList.add('is-redundant'); });
   });
   const btn = el.querySelector('#modToggle');
-  btn.onclick = () => {
-    if (!state.modules) state.modules = {};
-    state.modules[key] = !on;
-    panel.querySelectorAll('.toggle[data-switch="' + key + '"]').forEach(t => t.classList.toggle('on', !on));
-    markDirty();
-    try { buildNav(); } catch (_) {}
+  btn.onclick = async () => {
+    btn.disabled = true;
+    const ok = await setModule(key, !on);
+    if (ok) panel.querySelectorAll('.toggle[data-switch="' + key + '"]').forEach(t => t.classList.toggle('on', !on));
     paintModuleBanner(catId);
-    const nb = panel.querySelector('.mod-banner'); if (nb) { nb.classList.add('is-flip'); }
-    toast(!on ? 'Modul aktiviert. Mit „Speichern“ übernehmen.' : 'Modul deaktiviert. Mit „Speichern“ übernehmen.');
   };
 }
 
@@ -931,6 +1043,60 @@ const collCat = (id) => { const c = (state.categories || []).find(x => String(x.
 const collCount = (n, one, many) => n + ' ' + (n === 1 ? one : many);
 
 const COLL = {
+  ytFeeds: {
+    noun: 'YouTube-Kanal', plural: 'YouTube-Kanäle', create: 'YouTube-Kanal hinzufügen', max: 15,
+    name: (r) => r.name || r.youtube || 'YouTube-Kanal',
+    meta: (r) => (r.channelId ? '#' + (collChan(r.channelId) || 'Kanal') : 'Noch kein Kanal') + ((r.roleId || []).length ? ' · mit Ping' : ''),
+    make: () => ({ id: collNewId('yt'), name: 'Neuer Kanal', youtube: '', channelId: '', roleId: [], message: '%ROLE% **%CHANNEL%** hat ein neues Video hochgeladen: **%TITLE%**\n%URL%' }),
+    sections: [
+      { title: 'Quelle', desc: 'Kanal-Link (youtube.com/@name oder …/channel/UC…), @Handle oder Kanal-ID.', fields: [
+        { k: 'name', label: 'Name', hint: 'Nur für dich im Dashboard', type: 'text', max: 50 },
+        { k: 'youtube', label: 'YouTube-Kanal', type: 'text', max: 200 }
+      ] },
+      { title: 'Discord', desc: 'Platzhalter: %TITLE%, %URL%, %CHANNEL% (YouTube-Name), %ROLE% (Ping-Rolle).', fields: [
+        { k: 'channelId', label: 'Kanal', type: 'channel', kind: 'text' },
+        { k: 'roleId', label: 'Ping-Rolle', hint: 'Optional, die erste gewählte Rolle wird erwähnt', type: 'roles', kind: 'role' },
+        { k: 'message', label: 'Text', type: 'area', max: 1500, rows: 4 }
+      ] }
+    ]
+  },
+  ticketSnippets: {
+    noun: 'Snippet', plural: 'Snippets', create: 'Snippet erstellen', max: 25,
+    name: (r) => r.name || 'Snippet',
+    meta: (r) => ((r.typeIds || []).length ? collCount(r.typeIds.length, 'Kategorie', 'Kategorien') : 'Alle Kategorien') + ' · ' + String(r.text || '').length + ' Zeichen',
+    make: () => ({ id: collNewId('sn'), name: 'begruessung', text: 'Hallo %USER%, danke für dein Ticket! Ich schaue es mir jetzt an. – %STAFF%', typeIds: [] }),
+    sections: [
+      { title: 'Snippet', desc: 'Platzhalter: %USER% (Erwähnung), %DISPLAY_NAME%, %USERNAME%, %USER_ID%, %CASEID%, %STAFF%, %SERVER%.', fields: [
+        { k: 'name', label: 'Name', hint: 'So suchst du es bei /snippet', type: 'text', max: 50 },
+        { k: 'text', label: 'Text', type: 'area', max: 2000, rows: 6 }
+      ] },
+      { title: 'Kategorien', desc: 'Nur in Tickets dieser Kategorien wählbar. Ohne Haken überall.', fields: [
+        { k: 'typeIds', label: 'Kategorien', type: 'checks', source: 'ticketTypes' }
+      ] }
+    ]
+  },
+  selfRolePanels: {
+    noun: 'Panel', plural: 'Panels', create: 'Self-Roles-Panel erstellen', max: 15,
+    name: (r) => r.name || r.title || 'Self-Roles',
+    meta: (r) => ({ menu: 'Auswahlmenü', buttons: 'Buttons', reactions: 'Reaktionen' }[r.style || 'menu']) + ' · ' + collCount((r.roleIds || []).length, 'Rolle', 'Rollen') + ' · ' + (r.channelId ? '#' + (collChan(r.channelId) || 'Kanal') : 'Noch kein Kanal'),
+    make: () => ({ id: collNewId('sr'), name: 'Neues Panel', channelId: '', title: 'Rollen', description: 'Hol dir hier deine Rollen.', style: 'menu', mode: 'multi', roleIds: [], emojis: '', requiredRoleIds: [] }),
+    sections: [
+      { title: 'Panel', desc: 'Wo das Panel erscheint und wie man Rollen auswählt.', fields: [
+        { k: 'name', label: 'Name', hint: 'Nur für dich im Dashboard', type: 'text', max: 50 },
+        { k: 'channelId', label: 'Kanal', type: 'channel', kind: 'text' },
+        { k: 'style', label: 'Art', type: 'choice', def: 'menu', options: [['menu', 'Auswahlmenü'], ['buttons', 'Buttons'], ['reactions', 'Reaktionen']] },
+        { k: 'mode', label: 'Auswahl', type: 'choice', def: 'multi', options: [['multi', 'Mehrere Rollen erlaubt'], ['single', 'Nur eine Rolle']] },
+        { k: 'title', label: 'Titel', type: 'text', max: 100 },
+        { k: 'description', label: 'Text', type: 'area', max: 1500, rows: 4 }
+      ] },
+      { title: 'Rollen', desc: 'Höchstens 25. Rollen mit Admin-/Mod-Rechten, verwaltete Rollen und Rollen über dem Bot werden nie vergeben.', fields: [
+        { k: 'roleIds', label: 'Rollen', type: 'roles', kind: 'role' },
+        { k: 'emojis', label: 'Emojis', hint: 'Optional, in derselben Reihenfolge wie die Rollen, mit Leerzeichen getrennt (z. B. 🎮 🎵 🔔 oder <:name:id>). Bei Reaktionen ohne Emoji: 1️⃣ 2️⃣ 3️⃣ …', type: 'text', max: 600 },
+        { k: 'requiredRoleIds', label: 'Nur für diese Rollen', hint: 'Leer = alle dürfen das Panel nutzen', type: 'roles', kind: 'role' }
+      ] }
+    ],
+    actions: [{ label: 'Panel senden', run: (row, btn) => collSendSelfRoles(row, btn) }]
+  },
   ticketPanels: {
     noun: 'Panel', plural: 'Panels', create: 'Neues Panel erstellen', max: 10,
     name: (r) => r.name || 'Panel',
@@ -949,6 +1115,40 @@ const COLL = {
       ] }
     ],
     actions: [{ label: 'Panel senden', run: (row, btn) => collSendTicketPanel(row, btn) }]
+  },
+  embedMessages: {
+    noun: 'Nachricht', plural: 'Nachrichten', create: 'Nachricht erstellen', max: 25,
+    name: (r) => r.name || r.title || 'Nachricht',
+    meta: (r) => (r.channelId ? '#' + (collChan(r.channelId) || 'Kanal') : 'Noch kein Kanal') + ' · ' + collCount((r.fields || []).length, 'Feld', 'Felder'),
+    make: () => ({ id: collNewId('em'), name: 'Neue Nachricht', channelId: '', topText: '', heading: 2, title: '', description: '', color: '#8b5cf6', fields: [], images: [], buttons: [], note: '' }),
+    sections: [
+      { title: 'Ziel', desc: 'Der Name ist nur für dich im Dashboard sichtbar.', fields: [
+        { k: 'name', label: 'Name', type: 'text', max: 50 },
+        { k: 'channelId', label: 'Kanal', type: 'channel', kind: 'text' }
+      ] },
+      { title: 'Inhalt', desc: 'Emoji-Platzhalter wie {check} {warn} {online} und „\\n“ für eine neue Zeile funktionieren überall. Erwähnungen von Mitgliedern und Rollen pingen, @everyone nicht.', fields: [
+        { k: 'topText', label: 'Text über der Karte', hint: 'Optional, z. B. eine Rollenerwähnung', type: 'text', max: 1000 },
+        { k: 'heading', label: 'Titelgröße', hint: '1 groß, 2 normal, 3 klein', type: 'number', min: 1, max: 3, def: 2 },
+        { k: 'title', label: 'Titel', type: 'text', max: 240 },
+        { k: 'description', label: 'Text', type: 'area', max: 3500, rows: 8 },
+        { k: 'color', label: 'Farbe', hint: 'Hex, z. B. #8b5cf6', type: 'text', max: 7, ph: '#8b5cf6' },
+        { k: 'note', label: 'Hinweis unten', hint: 'Kleiner Text unter der Karte', type: 'text', max: 300 }
+      ] },
+      { title: 'Felder', desc: 'Eine Zeile pro Feld im Format „Name | Wert“, höchstens 12.', fields: [
+        { k: 'fields', label: 'Felder', type: 'objlines', rows: 6,
+          format: (f) => String(f.name || '') + ' | ' + String(f.value || ''),
+          parse: (lines) => lines.slice(0, 12).map(ln => { const i = String(ln).indexOf('|'); if (i < 0) return null; const name = ln.slice(0, i).trim(), value = ln.slice(i + 1).trim(); return name && value ? { name: name.slice(0, 250), value: value.slice(0, 900) } : null; }).filter(Boolean) }
+      ] },
+      { title: 'Bilder & Buttons', desc: 'Bilder: eine Adresse (https://…) pro Zeile, höchstens 4. Buttons: „Beschriftung | https://…“ pro Zeile, höchstens 5, öffnen eine Seite.', fields: [
+        { k: 'images', label: 'Bilder', type: 'objlines', rows: 3,
+          format: (u) => String(u && u.url ? u.url : u || ''),
+          parse: (lines) => lines.map(l => String(l).trim()).filter(l => /^https?:\/\/\S+$/i.test(l)).slice(0, 4) },
+        { k: 'buttons', label: 'Buttons', type: 'objlines', rows: 4,
+          format: (b) => String(b.label || '') + ' | ' + String(b.url || ''),
+          parse: (lines) => lines.slice(0, 5).map(ln => { const i = String(ln).indexOf('|'); if (i < 0) return null; const label = ln.slice(0, i).trim(), url = ln.slice(i + 1).trim(); return label && /^https?:\/\/\S+$/i.test(url) ? { label: label.slice(0, 80), url } : null; }).filter(Boolean) }
+      ] }
+    ],
+    actions: [{ label: 'Nachricht senden', run: (row, btn) => collSendEmbed(row, btn) }]
   },
   ticketTypes: {
     noun: 'Kategorie', plural: 'Kategorien', create: 'Kategorie erstellen', max: 25,
@@ -1057,13 +1257,19 @@ const COLL = {
   ausweisTypes: {
     noun: 'Ausweis-Art', plural: 'Ausweis-Arten', create: 'Ausweis-Art erstellen', max: 12,
     name: (r) => r.name || 'Ausweis',
-    meta: (r) => (r.enabled === false ? 'Aus · ' : '') + collCount((r.fields || []).length, 'Feld', 'Felder') + (r.deletable === false ? ' · Standard' : ''),
-    make: () => ({ id: collNewId('aw'), name: 'Neuer Ausweis', enabled: true, deletable: true, fields: [{ key: 'name', label: 'Name', required: true }, { key: 'roblox', label: 'Roblox Username', required: true }] }),
+    meta: (r) => (r.enabled === false ? 'Aus · ' : '') + collCount((r.fields || []).length, 'Feld', 'Felder') + (r.instant ? ' · ohne Prüfung' : '') + (r.deletable === false ? ' · Standard' : ''),
+    make: () => ({ id: collNewId('aw'), name: 'Neuer Ausweis', enabled: true, deletable: true, instant: false, allowedRoleIds: [], leaderRoleIds: [], receiveRoleId: '', fields: [{ key: 'name', label: 'Name', required: true }, { key: 'roblox', label: 'Roblox Username', required: true }] }),
     canDelete: (r) => r.deletable !== false && r.id !== 'personalausweis',
     sections: [
       { title: 'Ausweis', desc: 'Name und ob Mitglieder ihn beantragen können.', fields: [
         { k: 'name', label: 'Name', type: 'text', max: 45 },
         { k: 'enabled', label: 'Aktiv', hint: 'Aus = steht im Panel nicht zur Auswahl', type: 'bool', def: true }
+      ] },
+      { title: 'Antrag & Rechte', desc: 'Wer diesen Ausweis beantragen darf, wer ihn prüft und welche Rolle es nach der Annahme gibt.', fields: [
+        { k: 'instant', label: 'Ohne Prüfung ausstellen', hint: 'An = der Ausweis wird sofort ausgestellt, niemand muss den Antrag annehmen', type: 'bool', def: false },
+        { k: 'allowedRoleIds', label: 'Wer beantragen darf', hint: 'Leer = alle, die überhaupt beantragen dürfen', type: 'roles', kind: 'role' },
+        { k: 'leaderRoleIds', label: 'Zusätzliche Prüfer-Rollen', hint: 'Dürfen Anträge für diesen Ausweis annehmen, auch ohne Ausweis-Team-Rolle', type: 'roles', kind: 'role' },
+        { k: 'receiveRoleId', label: 'Rolle nach der Annahme', hint: 'Wird vergeben, wenn der Ausweis ausgestellt wird, und beim Löschen wieder genommen', type: 'role' }
       ] },
       { title: 'Felder', desc: 'Eine Zeile pro Feld, höchstens 5 (mehr erlauben Discord-Formulare nicht).', fields: [
         { k: 'fields', label: 'Felder', hint: 'Mit „| optional“ ist ein Feld kein Pflichtfeld', type: 'objlines', rows: 6,
@@ -1178,6 +1384,7 @@ function collFieldHtml(f, row) {
   if (f.type === 'number') return `<label class="setting-row">${label}<input data-f="${k}" data-num="1" type="number" inputmode="numeric" step="1" min="${f.min == null ? '' : f.min}" max="${f.max == null ? '' : f.max}" value="${(v == null || v === '' || !Number.isFinite(Number(v))) ? (f.def == null ? '' : f.def) : Number(v)}"></label>`;
   if (f.type === 'channel') return `<label class="setting-row">${label}<select data-f="${k}">${f.kind === 'category' ? categoryOptions(v) : channelOptions(v, f.kind)}</select></label>`;
   if (f.type === 'role') return `<label class="setting-row">${label}<select data-f="${k}">${roleOptions(v)}</select></label>`;
+  if (f.type === 'choice') { const cur = v == null || v === '' ? f.def : v; return `<label class="setting-row">${label}<select data-f="${k}">${f.options.map(([val, txt]) => `<option value="${escapeHtml(val)}"${String(cur) === String(val) ? ' selected' : ''}>${escapeHtml(txt)}</option>`).join('')}</select></label>`; }
   if (f.type === 'roles') {
     const arr = Array.isArray(v) ? v : [];
     return `<div class="setting-row">${label}<button type="button" class="role-btn coll-multi${arr.length ? ' has-value' : ''}" data-f="${k}"><b>${lab}</b><span>${escapeHtml(multiLabel(arr, 'role'))}</span></button></div>`;
@@ -1208,7 +1415,7 @@ function collDetail(catId) {
   if (!def || !Array.isArray(arr) || !arr[cs.i] || typeof arr[cs.i] !== 'object') return null;
   const row = arr[cs.i];
   const sections = def.sections.map(sec =>
-    `<article class="settings-card glass coll-form"><div class="card-head"><div><h3>${escapeHtml(sec.title)}</h3>${sec.desc ? `<p>${escapeHtml(sec.desc)}</p>` : ''}</div></div><div class="card-body">${sec.fields.map(f => collFieldHtml(f, row)).join('')}</div></article>`
+    `<article class="settings-card glass coll-form"><div class="card-head"><div><h3>${escapeHtml(sec.title)}${infoTip(sec.desc)}</h3></div></div><div class="card-body">${sec.fields.map(f => collFieldHtml(f, row)).join('')}</div></article>`
   ).join('');
   const actions = (def.actions || []).length
     ? `<article class="settings-card glass coll-form"><div class="card-head"><div><h3>Aktionen</h3></div></div><div class="card-body"><div class="action-row">${def.actions.map((a, j) => `<button type="button" class="btn btn-primary coll-act" data-j="${j}">${escapeHtml(a.label)}</button>`).join('')}</div></div></article>`
@@ -1222,6 +1429,38 @@ function collDetail(catId) {
   };
 }
 
+async function collSendEmbed(row, btn) {
+  if (!row.channelId) { toast('Wähle zuerst einen Kanal für diese Nachricht', 'err'); return; }
+  if (btn) btn.disabled = true;
+  try {
+    const ok = await saveCurrent();
+    if (ok === false) { toast('Erst speichern, dann senden', 'err'); return; }
+    toast('Sende …', 'busy');
+    await API.sendPanel(state.guildId, 'embed', row.channelId, { messageId: row.id });
+    toast('Nachricht gesendet', 'ok');
+  } catch (e) {
+    toast((e && e.message) ? String(e.message).slice(0, 120) : 'Senden fehlgeschlagen', 'err');
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+async function collSendSelfRoles(row, btn) {
+  if (!row.channelId) { toast('Wähle zuerst einen Kanal für dieses Panel', 'err'); return; }
+  if (!(row.roleIds || []).length) { toast('Wähle zuerst Rollen für dieses Panel', 'err'); return; }
+  if (btn) btn.disabled = true;
+  try {
+    const ok = await saveCurrent();
+    if (ok === false) { toast('Erst speichern, dann senden', 'err'); return; }
+    toast('Sende …', 'busy');
+    const r = await API.sendPanel(state.guildId, 'selfroles', row.channelId, { panelId: row.id });
+    const warn = (r && r.rejected && r.rejected.length) ? ' – ' + r.rejected.length + ' Rolle(n) übersprungen' : '';
+    toast('Panel gesendet' + warn, warn ? 'warn' : 'ok');
+  } catch (e) {
+    toast((e && e.message) ? String(e.message).slice(0, 120) : 'Senden fehlgeschlagen', 'err');
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
 async function collSendTicketPanel(row, btn) {
   if (!row.channelId) { toast('Wähle zuerst einen Kanal für dieses Panel', 'err'); return; }
   if (btn) btn.disabled = true;
@@ -1340,6 +1579,11 @@ function wireCollection(panel, catId) {
   panel.querySelectorAll('.coll-act').forEach(b => { b.onclick = () => def.actions[Number(b.dataset.j)].run(row, b); });
 }
 
+/* Beschreibung unter dem Namen einer Einstellung (Texte in dashboard-hints.js) */
+function rowHint(label){
+  const t = window.StafforaHints ? window.StafforaHints.get(label) : '';
+  return t ? `<small class="sr-desc">${escapeHtml(t)}</small>` : '';
+}
 function renderCard([title,desc,type,items]){
   let body='';
   if(type==='fields'){
@@ -1362,38 +1606,50 @@ function renderCard([title,desc,type,items]){
         control = `<select data-key="${escapeHtml(key)}" data-label="${escapeHtml(label)}">${categoryOptions(val && /^\d+$/.test(String(val)) ? val : '')}</select>`;
       } else if (kind === 'enum' || hint === 'enum' || hint === 'select') {
         let opts = String(def).split(',').map(o=>o.trim()).filter(Boolean);
-        if (label === 'Sprache' || key === 'language') opts = ['de','en'];
+        const isLang = label === 'Sprache' || key === 'language';
+        if (isLang) opts = ['de','en'];
         if (label === 'Support-VC Modus' || key === 'supportVcMode') opts = ['Bestehende Channels','Join2Create'];
-        if (/Aktion|Standard-Aktion/.test(label)) opts = ['Log only','Warn','Kick','Ban','Timeout','Strip roles','Remove','Delete','Quarantine'];
+        // Aktionen bei Security-Ereignissen: nur das anbieten, was der Bot wirklich ausführt
+        // (Nuke/Standard: nichts/Kick/Ban/Timeout/Rollen entziehen · Raid: nichts/Kick/Ban/Timeout)
+        const actionCtx = /^Raid .*Aktion$/.test(label) ? 'raid' : (/^(Nuke .*Aktion|Security Standard-Aktion)$/.test(label) ? 'nuke' : '');
+        if (actionCtx === 'raid') opts = ['Log only','Kick','Ban','Timeout'];
+        else if (actionCtx === 'nuke') opts = ['Log only','Kick','Ban','Timeout','Strip roles'];
+        else if (/Aktion|Standard-Aktion/.test(label)) opts = ['Log only','Warn','Kick','Ban','Timeout','Strip roles','Remove','Delete','Quarantine'];
         if ((/^Nuke /.test(label) || /^Raid /.test(label) || label === 'Duty Pflicht für Übernehmen' || label === 'Server Online') && !/Limit|Aktion|Fenster|Tage|Minuten/.test(label)) opts = ['An','Aus'];
-        if (/Channel löschen|Channel erstellen|Rolle löschen|Rolle erstellen|Mass Ban|Mass Kick|Webhook|Bot hinzufügen|Integration|Join-Spam|Message-Spam|Mention-Spam|Emoji-Spam|Security Standard-Aktion/.test(label)) {
+        if (!actionCtx && /Channel löschen|Channel erstellen|Rolle löschen|Rolle erstellen|Mass Ban|Mass Kick|Webhook|Bot hinzufügen|Integration|Join-Spam|Message-Spam|Mention-Spam|Emoji-Spam/.test(label)) {
           opts = ['Log only','Warn','Kick','Ban','Timeout','Remove','Delete'];
         }
+        if (label === 'Ghost-Ping Aktion') opts = ['Nur melden','Timeout'];
         if (label === 'Musik-Preset' || key === 'warteraumMusicPreset') opts = ['DE','EN'];
-        else if (/^(Warteraum-Musik|Musik wiederholen|Namen selbst ändern|Team darf suchen|Kategorien mehrfach wählbar|Rollenänderungen loggen|Namensänderungen loggen|Admin-Aktionen loggen|Alle Rollen loggen|Appeals aktiv|Nur bei aktivem Ban|Abmeldung muss bestätigt werden|Freitext erlauben|RP Ping aktiv|Häuser auf Ausweis anzeigen|Externe Apps deaktivieren|Anti-Nuke|Anti-Raid|Welcome Ping|Join-to-Create Support-VCs|Stats Tickets|Stats Support|Stats Duty|Ticket-KI|XP Auto-Uprank|XP Level-Up Nachrichten)$/.test(label)) opts = ['An','Aus'];
+        else if (/^(Warteraum-Musik|Musik wiederholen|Namen selbst ändern|Team darf suchen|Kategorien mehrfach wählbar|Rollenänderungen loggen|Namensänderungen loggen|Admin-Aktionen loggen|Alle Rollen loggen|Appeals aktiv|Nur bei aktivem Ban|Abmeldung muss bestätigt werden|Freitext erlauben|RP Ping aktiv|Häuser auf Ausweis anzeigen|Antrag erforderlich|Externe Apps deaktivieren|Anti-Nuke|Anti-Raid|Welcome Ping|Join-to-Create Support-VCs|Stats Tickets|Stats Support|Stats Duty|Ticket-KI|XP Auto-Uprank|XP Level-Up Nachrichten)$/.test(label)) opts = ['An','Aus'];
         if (label === 'Testphase Auto-Pass' || label === 'Honeypot DM') opts = ['An','Aus'];
         if (label === 'Honeypot Strafe') opts = ['Ban','Softban','Kick','Timeout','Nur löschen'];
         if (label === 'Rollen-Panel Modus') opts = ['Mehrfach','Einzeln'];
         if (!opts.length) opts = [def||'—'].filter(Boolean);
         const isOnOff = opts.length === 2 && opts[0] === 'An' && opts[1] === 'Aus';
         // An/Aus: der Bot speichert true/false – hier wieder als „An“/„Aus“ anzeigen
-        const cur = isOnOff
+        let cur = isOnOff
           ? ((val === false || /^(aus|off|false|0|nein)$/i.test(String(val))) ? 'Aus' : 'An')
-          : String(val||'');
-        control = `<select data-key="${escapeHtml(key)}" data-label="${escapeHtml(label)}">${isOnOff ? '' : '<option value="">—</option>'}${opts.map(o=>`<option value="${escapeHtml(o)}"${cur===o?' selected':''}>${escapeHtml(o)}</option>`).join('')}</select>`;
+          : (isLang ? (/^en/i.test(String(val||'')) ? 'en' : 'de') : String(val||''));
+        // Früher angebotene Werte, die der Bot wie eine andere Aktion behandelt hat, richtig anzeigen
+        if (actionCtx && cur) {
+          const legacy = { warn: 'Log only', remove: 'Log only', delete: 'Log only', quarantine: actionCtx === 'nuke' ? 'Strip roles' : 'Kick', 'strip roles': actionCtx === 'nuke' ? 'Strip roles' : 'Kick' };
+          cur = legacy[cur.toLowerCase()] || cur;
+        }
+        control = `<select data-key="${escapeHtml(key)}" data-label="${escapeHtml(label)}">${isOnOff || isLang ? '' : '<option value="">—</option>'}${opts.map(o=>`<option value="${escapeHtml(o)}"${cur===o?' selected':''}>${escapeHtml(isLang ? (o === 'en' ? 'English' : 'Deutsch') : o)}</option>`).join('')}</select>`;
       } else if (hint === 'area') {
         control = `<textarea data-key="${escapeHtml(key)}" data-label="${escapeHtml(label)}" rows="5">${escapeHtml(val)}</textarea>`;
       } else {
         control = `<input data-key="${escapeHtml(key)}" data-label="${escapeHtml(label)}" value="${escapeHtml(val)}" placeholder="${escapeHtml(def)}">`;
       }
-      return `<label class="setting-row"><span>${escapeHtml(label)}</span>${control}</label>`;
+      return `<label class="setting-row"><span>${escapeHtml(label)}${rowHint(label)}</span>${control}</label>`;
     }).join('');
   }
   if(type==='switches'){
     body = items.map(label=>{
       const modKey = MODULE_MAP[label] || KEY_MAP[label] || '';
       const on = isOnLabel(label);
-      return `<div class="setting-row"><span>${escapeHtml(label)}</span><button type="button" class="toggle${on?' on':''}" data-switch="${escapeHtml(modKey||label)}" data-label="${escapeHtml(label)}"><i></i></button></div>`;
+      return `<div class="setting-row"><span>${escapeHtml(label)}${rowHint(label)}</span><button type="button" class="toggle${on?' on':''}" data-switch="${escapeHtml(modKey||label)}" data-label="${escapeHtml(label)}"><i></i></button></div>`;
     }).join('');
   }
   if(type==='roles'){
@@ -1401,7 +1657,7 @@ function renderCard([title,desc,type,items]){
       const key = KEY_MAP[label] || '';
       const cur = key ? getSetting(key, []) : [];
       const has = (Array.isArray(cur) ? cur : (cur ? [cur] : [])).filter(Boolean).length;
-      return `<button type="button" class="role-btn${has ? ' has-value' : ''}" data-role="${escapeHtml(label)}" data-key="${escapeHtml(key)}"><b>${escapeHtml(label)}</b><span>${escapeHtml(multiLabel(cur, pickerKind(label, key) === 'voice' ? 'channel' : 'role'))}</span></button>`;
+      return `<button type="button" class="role-btn${has ? ' has-value' : ''}" data-role="${escapeHtml(label)}" data-key="${escapeHtml(key)}"><b>${escapeHtml(label)}${rowHint(label)}</b><span>${escapeHtml(multiLabel(cur, pickerKind(label, key) === 'voice' ? 'channel' : 'role'))}</span></button>`;
     }).join('');
   }
   if(type==='buttons'||type==='actions'){
@@ -1497,7 +1753,7 @@ function renderCard([title,desc,type,items]){
   if(type==='collection') body = collectionGridHtml(items[0]);
   if(type==='table') body=`<div class="table-wrap"><table><thead><tr><th>Member</th><th>XP</th><th>Tickets</th><th>Duty</th></tr></thead><tbody><tr><td colspan="4">—</td></tr></tbody></table></div>`;
   if(type==='chart') body=`<div class="chart-bars">${[42,68,51,79,63,88,71,94,77,83,69,98].map(v=>`<i style="height:${v}%"></i>`).join('')}</div>`;
-  return `<article class="settings-card glass${type==='switches'?' card-switches':''}"><div class="card-head"><div><h3>${escapeHtml(title)}</h3><p>${escapeHtml(desc)}</p></div><span class="card-chevron">›</span></div><div class="card-body">${body}</div></article>`;
+  return `<article class="settings-card glass${type==='switches'?' card-switches':''}"><div class="card-head"><div><h3>${escapeHtml(title)}${infoTip(desc)}</h3></div></div><div class="card-body">${body}</div></article>`;
 }
 
 
@@ -1511,7 +1767,7 @@ function renderCard([title,desc,type,items]){
     function addBlock(title, hint, accept, maxMB, onFile) {
       const card = document.createElement('article');
       card.className = 'settings-card glass file-upload-block';
-      card.innerHTML = `<div class="card-head"><div><h3>${title} <span class="chip-live">Sofort aktiv</span></h3><p>${hint}</p></div></div>
+      card.innerHTML = `<div class="card-head"><div><h3>${title}${infoTip(hint)}</h3></div></div>
         <div class="card-body"><div class="setting-row">
           <span>Datei (max. ${maxMB} MB)</span>
           <div class="mp-row">
@@ -1559,7 +1815,7 @@ function renderCard([title,desc,type,items]){
       return { message: 'Gespeichert ✓ – Ticket-Panel neu senden, damit es erscheint' };
     });
 
-    if (catId === 'warteraum') {
+    if (false && catId === 'warteraum') {
       addBlock('Warteraum-Musik', 'Wird im Warteraum abgespielt.', 'audio/*,.mp3,.ogg,.wav,.webm,.m4a', 25, async (f) => {
         const data = await readAsDataURL(f);
         const r = await API.uploadMusic(state.guildId, f.name, data);
@@ -1567,7 +1823,7 @@ function renderCard([title,desc,type,items]){
         return { message: 'Gespeichert ✓ – wird beim nächsten Beitritt gespielt. Wiederholen oben unter „Musik wiederholen“ einstellen.' };
       });
     }
-    if (catId === 'tickets') {
+    if (false && catId === 'tickets') {
       imgUpload('panel', 'Ticket-Panel Bild', 'Bild im Ticket-Panel');
       imgUpload('create', 'Ticket-Eröffnung Bild', 'Bild in der Nachricht, wenn ein Ticket geöffnet wird');
       imgUpload('close', 'Ticket-Close Bild', 'Bild in der Nachricht beim Schließen');
@@ -1575,6 +1831,9 @@ function renderCard([title,desc,type,items]){
   }
 
   function openCategory(id){
+  // Dashboard-Zugriff: gesperrte Seite → erste erlaubte Seite
+  if (!accessAllows(id)) { const first = C.map(x => x[0]).find(accessAllows); if (first && first !== id) { id = first; } }
+  document.body.classList.toggle('is-readonly', !accessCanEdit(id));
   // file uploads after render
   const __after = () => { try { wireFileUploads(id); } catch (e) {} try { wireLive(id); } catch (e) { console.warn('[live]', e); } try { wireRank(id); } catch (e) { console.warn('[rank]', e); } try { wireHome(id); } catch (e) { console.warn('[home]', e); } try { paintWebhookCard(); } catch (e) {} };
   const c=C.find(x=>x[0]===id);
@@ -1583,6 +1842,7 @@ function renderCard([title,desc,type,items]){
   state.currentCat = id;
   state.extraSavers = {}; state.extraDirty = {}; state.navWarn = null;
   document.querySelectorAll('[data-cat]').forEach(x=>x.classList.toggle('active',x.dataset.cat===id));
+  try { revealNavGroup(id); } catch (_) {}
   const empty=$('empty');
   if(empty){ empty.classList.add('hidden'); empty.style.display='none'; }
   const panel=$('settingsPanel');
@@ -1604,17 +1864,18 @@ function renderCard([title,desc,type,items]){
     ? (templates[id] || []).filter(cc => cc[2] === 'switches' || (cc[2] === 'collection' && cc[3][0] === gateLock.coll))
     : (templates[id] || []);
   const cards = cd ? cd.html : tplCards.map(renderCard).join('');
-  const emptyHint = cards
+  const emptyHint = (cards || ['sanktionen', 'logview', 'medien', 'zugriff', 'botprofil', 'premium', 'custombot'].includes(id))
     ? ''
-    : '<div class="settings-card glass"><div class="card-head"><div><h3>Keine Einstellungen hier</h3><p>Wähle links eine andere Seite. Ist das Modul ausgeschaltet, aktiviere es unter „Module“.</p></div></div></div>';
+    : '<div class="settings-card glass"><div class="card-head"><div><h3>Keine Einstellungen hier</h3></div></div></div>';
   const groupName = ((GROUPS.find(g => g[1].includes(id)) || [])[0]) || 'Dashboard';
   const tools = id === 'home'
-    ? `<button class="btn" id="refreshPage" type="button" title="Status, Einstellungen, Kanäle und Rollen neu laden">${ICON.refresh}<span> Aktualisieren</span></button>`
-    : `<span class="save-state" data-state="clean" role="status"></span><button class="btn btn-ghost" id="discardAll" type="button" hidden>Verwerfen</button><button class="btn" id="refreshPage" type="button" title="Einstellungen, Kanäle und Rollen vom Server neu laden">${ICON.refresh}<span> Aktualisieren</span></button><button class="btn btn-primary" id="saveAll" type="button">Speichern</button>`;
-  panel.innerHTML = banner + `<div class="settings-heading"><div class="sh-text"><div class="breadcrumb">${escapeHtml(groupName)} <span>/</span> ${escapeHtml(c[1])}</div>${cd ? cd.back : ''}<h1>${escapeHtml(cd ? cd.title : c[1])}</h1><p>${escapeHtml(cd ? cd.desc : c[2])}</p></div><div class="sh-actions">${cd ? cd.tools : ''}${tools}</div></div><div class="settings-grid">${id === 'home' ? '' : (cards || emptyHint)}</div>`;
+    ? `<button class="icon-btn" id="refreshPage" type="button" title="Neu laden" aria-label="Neu laden">${ICON.refresh}</button>`
+    : `<span class="save-state" data-state="clean" role="status"></span><button class="btn btn-ghost" id="discardAll" type="button" hidden>Verwerfen</button><button class="icon-btn" id="refreshPage" type="button" title="Neu laden" aria-label="Neu laden">${ICON.refresh}</button><button class="btn btn-primary" id="saveAll" type="button">Speichern</button>`;
+  panel.innerHTML = banner + `<div class="settings-heading"><div class="sh-text">${cd ? cd.back : ''}<h1>${escapeHtml(cd ? cd.title : c[1])}</h1></div><div class="sh-actions">${cd ? cd.tools : ''}${tools}</div></div><div class="settings-grid">${id === 'home' ? '' : (cards || emptyHint)}</div>`;
   panel.style.display = 'block';
   panel.style.visibility = 'visible';
   panel.style.opacity = '1';
+  { const enter = state._lastRendered !== id; state._lastRendered = id; panel.classList.remove('page-enter'); if (enter) { void panel.offsetWidth; panel.classList.add('page-enter'); } }
   paintCrumbs(id === 'home' ? '' : groupName, cd ? c[1] + ' / ' + cd.title : c[1]);
   try { paintModuleBanner(id); } catch (e) { console.warn('[module-banner]', e); }
 
@@ -1629,25 +1890,21 @@ function renderCard([title,desc,type,items]){
   const dcBtn = $('discardAll'); if (dcBtn) dcBtn.onclick = () => discardChanges();
   paintSaveState();
   panel.querySelectorAll('.toggle').forEach(t=>{
+    if (t.id === 'modToggle') return;
     t.onclick = () => {
       t.classList.toggle('on');
       const k = t.getAttribute('data-switch');
       if (!k) return;
-      if (!state.modules) state.modules = {};
       const on = t.classList.contains('on');
-      // module keys are short ids without Role
-      if (MODULE_MAP[t.getAttribute('data-label')] || Object.values(MODULE_MAP).includes(k)) {
-        state.modules[k] = on;
-      } else if (KEY_MAP[t.getAttribute('data-label')]) {
-        state.settings[KEY_MAP[t.getAttribute('data-label')]] = on;
-        state.pending[KEY_MAP[t.getAttribute('data-label')]] = on;
-      } else {
-        state.modules[k] = on;
+      const label = t.getAttribute('data-label');
+      const isModule = !!(MODULE_MAP[label] || Object.values(MODULE_MAP).includes(k));
+      if (!isModule && KEY_MAP[label]) {
+        state.settings[KEY_MAP[label]] = on;
+        state.pending[KEY_MAP[label]] = on;
+        markDirty();
+        return;
       }
-      markDirty();
-      // rebuild nav to hide disabled modules
-      try { buildNav(); } catch(e) {}
-      try { paintModuleBanner(id); } catch(e) {}
+      setModule(k, on).then(ok => { if (!ok) t.classList.toggle('on'); try { paintModuleBanner(id); } catch(e) {} });
     };
   });
   panel.querySelectorAll('.action-btn').forEach(b=>{ b.onclick = () => handleAction(b.dataset.action, id); });
@@ -2019,14 +2276,17 @@ async function loadGuild(gid, opts){
   document.body.classList.add('is-loading');
   try {
     if (!opts.quiet) toast('Lade …', 'busy');
-    const [cfg, disc] = await Promise.all([
+    const [cfg, disc, acc] = await Promise.all([
       API.config(gid),
-      API.discord(gid, !!opts.refresh)
+      API.discord(gid, !!opts.refresh),
+      API.get('/api/guilds/' + gid + '/my-access').catch(() => null)
     ]);
+    state.access = acc || null;
     state.config = cfg || {};
     // Bot returns { settings, modules, ... }
     state.settings = Object.assign({}, (cfg && cfg.settings) || {});
     state.modules = Object.assign({}, (cfg && cfg.modules) || {});
+    if (window.StafforaI18n) StafforaI18n.set(/^en/i.test(String(state.settings.language || '')) ? 'en' : 'de');
     // Der Bot nutzt teils andere Modulnamen als das Dashboard – hier angleichen, damit Schalter wirklich wirken
     Object.entries({ team:'teamverwaltung', warteraum:'warteraumSupport', adminCall:'adminCalls', duty:'dutyPanel', applications:'bewerbungen', automod:'autoMod', abmeldung:'abmelden' }).forEach(([dash, bot]) => {
       if (state.modules[bot] !== undefined) { state.modules[dash] = state.modules[bot]; delete state.modules[bot]; }
@@ -2034,6 +2294,7 @@ async function loadGuild(gid, opts){
     applyDiscord(disc);
     markClean();
     buildNav();
+    applyAccessNav();
     openCategory(state.currentCat || 'home');
     try { ensureWebhookSetup(gid); } catch (_) {}
     if (!opts.quiet) toast('Aktualisiert', 'ok');
@@ -2059,8 +2320,8 @@ function renderServerList(){
     return;
   }
   const hueOf = (g, name) => { let hue = 0; for (const ch of String(g.id || name)) hue = (hue * 31 + ch.charCodeAt(0)) % 360; return hue; };
-  const iconOf = (g, name) => g.icon
-    ? `<img src="${escapeHtml(g.icon)}" alt="" loading="lazy" referrerpolicy="no-referrer" style="width:100%;height:100%;border-radius:inherit;object-fit:cover">`
+  const iconOf = (g, name) => consentImg(g.icon)
+    ? `<img src="${escapeHtml(consentImg(g.icon))}" alt="" loading="lazy" referrerpolicy="no-referrer" style="width:100%;height:100%;border-radius:inherit;object-fit:cover">`
     : escapeHtml((name || 'S').charAt(0).toUpperCase());
   let n = 0;
   const card = (g, grp) => {
@@ -2101,21 +2362,42 @@ const CAT_MODULE = {
   tickets:'tickets', warteraum:'warteraum', admincall:'adminCall', offices:'offices', rp:'statusPanel',
   applications:'applications', team:'team', duty:'duty', abmeldung:'abmeldung',
   feedback:'feedback', tasks:'tasks', database:'database', factions:'factions',
-  houses:'houses', icnames:'icNames', security:'security',
+  houses:'houses', icnames:'icNames', security:'security', automod:'automod',
   welcome:'welcomeLeave', verify:'verify', interview:'interview', suggest:'suggest',
   giveaway:'giveaway', xp:'xp', partner:'partner', ausweis:'ausweis', fly:'flyNametag', sticky:'sticky',
   dizzy:'dizzy', ic:'icPanel', icmod:'icModeration',
-  ranglaufbahn:'team', teamsperre:'teamsperre', testphase:'testphase', temprollen:'tempRoles', honeypot:'honeypot', rollenpanel:'rolePanel', embeds:'embedBuilder'
+  ranglaufbahn:'team', teamsperre:'teamsperre', testphase:'testphase', temprollen:'tempRoles', honeypot:'honeypot', rollenpanel:'rolePanel', permrollen:'permRoles', privatvc:'privateVoice', serverstats:'statChannels', teamdash:'teamDashboard', geburtstage:'birthdays', einladungen:'inviteTracker', starboard:'starboard', youtube:'youtube', embeds:'embedBuilder'
 };
 function moduleEnabledForCat(catId){
   // always show server/meta categories
-  if (['home','allgemein','module','logs'].includes(catId)) return true;
+  if (['home','allgemein','module','logs','logview'].includes(catId)) return true;
   const mod = CAT_MODULE[catId];
   if (!mod) return true;
   const mods = state.modules || {};
   if (mods[mod] === false || mods[mod] === 0 || mods[mod] === 'off') return false;
   return true;
 }
+/* ---------- Dashboard-Zugriff (Stufen & Bereiche) ---------- */
+const ACCESS_ADMIN_PAGES = ['zugriff', 'botprofil', 'staffteam', 'premium', 'custombot'];
+function accessAllows(page) {
+  const a = state.access;
+  if (!a || a.level === 'admin') return true;
+  if (ACCESS_ADMIN_PAGES.includes(page)) return false;
+  return a.pages === null || (a.pages || []).includes(page);
+}
+function accessCanEdit(page) {
+  const a = state.access;
+  if (!a || a.level === 'admin') return true;
+  if (a.level === 'view' || ACCESS_ADMIN_PAGES.includes(page)) return false;
+  return a.editPages === null || (a.editPages || []).includes(page);
+}
+function applyAccessNav() {
+  document.querySelectorAll('.nav-link[data-cat]').forEach(el => { el.hidden = !accessAllows(el.dataset.cat); });
+  document.querySelectorAll('.nav-hub').forEach(h => { h.hidden = !h.querySelector('.nav-link[data-cat]:not([hidden])'); });
+  const a = state.access;
+  document.body.classList.toggle('access-limited', !!(a && a.level !== 'admin'));
+}
+
 function navGo(catId){
   // Ranglaufbahn hat eigene, noch ungespeicherte Änderungen: erst warnen, beim zweiten Klick verwerfen
   if (state.currentCat === 'ranglaufbahn' && state.extraDirty.rank && catId !== 'ranglaufbahn' && state.navWarn !== catId) {
@@ -2127,30 +2409,111 @@ function navGo(catId){
   openCategory(catId);
   try { document.body.classList.remove('nav-open'); } catch (_) {}
 }
+function navGroupOf(id){ const g = (typeof GROUPS !== 'undefined' ? GROUPS : []).find(x => x[1].includes(id)); return g ? g[0] : ''; }
+function navOpenSet(){ try { return new Set(JSON.parse(localStorage.getItem('staffora_navgroups') || '[]')); } catch (_) { return new Set(); } }
+function navOpenSave(set){ try { localStorage.setItem('staffora_navgroups', JSON.stringify([...set])); } catch (_) {} }
+function revealNavGroup(id){
+  const g = navGroupOf(id); if (!g) return;
+  document.querySelectorAll('.nav-hub').forEach(el => {
+    const on = el.dataset.group === g;
+    if (on) { el.classList.add('is-open'); const b = el.querySelector('.nav-hub-btn'); if (b) b.setAttribute('aria-expanded', 'true'); }
+    el.classList.toggle('has-active', !!el.querySelector('.nav-link.active'));
+  });
+}
 function buildNav(){
   const nav = $('categories');
   if(!nav) return;
-  const link = (c) => `<button type="button" class="nav-link${state.currentCat===c[0]?' active':''}" data-cat="${c[0]}">${navIcon(c[0])}<span class="nav-label">${escapeHtml(c[1])}</span></button>`;
-  if (typeof GROUPS !== 'undefined' && GROUPS.length) {
-    nav.innerHTML = GROUPS.map(([gname, ids])=>{
-      const links = ids.map(id=>{
-        const c = C.find(x=>x[0]===id);
-        if(!c) return '';
-        if (!moduleEnabledForCat(id)) return '';
-        return link(c);
-      }).join('');
-      if (!links.replace(/\s/g,'')) return '';
-      return `<div class="nav-group"><div class="nav-group-title">${ICON[GROUP_ICON[gname]] || ''}<span>${escapeHtml(gname)}</span></div>${links}</div>`;
+  const link = (id, label, sub) => {
+    const c = C.find(x => x[0] === id); if (!c) return '';
+    const name = label || c[1];
+    const off = !moduleEnabledForCat(id);
+    return `<button type="button" class="nav-link${sub ? ' nav-sub-link' : ''}${state.currentCat === id ? ' active' : ''}${off ? ' is-off' : ''}" data-cat="${id}" title="${escapeHtml(name)}${off ? ' (Modul ausgeschaltet)' : ''}"${state.currentCat === id ? ' aria-current="page"' : ''}>${sub ? '' : navIcon(id)}<span class="nav-label">${escapeHtml(name)}</span></button>`;
+  };
+  const open = navOpenSet();
+  const activeGroup = navGroupOf(state.currentCat);
+  nav.innerHTML = NAV.map(([gname, items]) => {
+    const body = items.map(it => {
+      if (it.length !== 3) return link(it[0], it[1], false);
+      const [label, icon, ids] = it;
+      const isOpen = open.has(label) || label === activeGroup;
+      const hasActive = ids.includes(state.currentCat);
+      const subs = ids.map(id => link(id, null, true)).join('');
+      return `<div class="nav-hub${isOpen ? ' is-open' : ''}${hasActive ? ' has-active' : ''}" data-group="${escapeHtml(label)}">` +
+        `<button type="button" class="nav-link nav-hub-btn" aria-expanded="${isOpen}" title="${escapeHtml(label)}"><span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24">${NAV_PATH[icon] || ''}</svg></span><span class="nav-label">${escapeHtml(label)}</span><span class="nav-chev" aria-hidden="true"></span></button>` +
+        `<div class="nav-sub"><div class="nav-sub-in">${subs}</div></div></div>`;
     }).join('');
-  } else {
-    nav.innerHTML = C.filter(c=>moduleEnabledForCat(c[0])).map(link).join('');
-  }
-  nav.querySelectorAll('[data-cat]').forEach(x=>{
-    x.onclick = ()=> navGo(x.dataset.cat);
+    return `<div class="nav-group" data-group="${escapeHtml(gname)}"><p class="nav-group-title">${escapeHtml(gname)}</p>${body}</div>`;
+  }).join('');
+  nav.querySelectorAll('.nav-hub-btn').forEach(b => {
+    b.onclick = () => {
+      // eingeklappte Seitenleiste: erst aufklappen, dann den Bereich öffnen
+      if (document.body.classList.contains('sb-collapsed') && window.DashUI && DashUI.setCollapsed) DashUI.setCollapsed(false);
+      const hub = b.closest('.nav-hub'); if (!hub) return;
+      const isOpen = hub.classList.toggle('is-open');
+      b.setAttribute('aria-expanded', String(isOpen));
+      const set = navOpenSet(); if (isOpen) set.add(hub.dataset.group); else set.delete(hub.dataset.group);
+      navOpenSave(set);
+    };
   });
+  nav.querySelectorAll('[data-cat]').forEach(x => { x.onclick = () => navGo(x.dataset.cat); });
   paintSaveState();
 }
 
+/* Discord-Bilder nur mit Einwilligung (consent.js); sonst '' → Anfangsbuchstabe */
+function consentImg(u){ return window.StafforaConsent ? window.StafforaConsent.img(u) : u; }
+function discordAvatarUrl(uid, hash, size){ return consentImg(discordAvatarUrlRaw(uid, hash, size)); }
+function discordAvatarUrlRaw(uid, hash, size){
+  if (!hash) return '';
+  const h = String(hash);
+  if (h.startsWith('http')) return /^https:\/\/cdn\.discordapp\.com\//.test(h) ? h : '';
+  if (!uid) return '';
+  return 'https://cdn.discordapp.com/avatars/' + encodeURIComponent(uid) + '/' + encodeURIComponent(h) + '.png?size=' + (size || 64);
+}
+function avatarHtml(name, uid, hash, cls){
+  const url = discordAvatarUrl(uid, hash, 64);
+  const letter = escapeHtml(String(name || 'U').charAt(0).toUpperCase());
+  return url
+    ? `<span class="avatar${cls ? ' ' + cls : ''}" style="background-image:url('${escapeHtml(url)}')" role="img" aria-label="${escapeHtml(name || '')}"></span>`
+    : `<span class="avatar${cls ? ' ' + cls : ''}" aria-hidden="true">${letter}</span>`;
+}
+/* Profilmenü oben rechts: Name, Server wechseln, Website, Staff-Bereich (nur für Staff), Abmelden */
+function paintUser(name, uid, hash){
+  const btn = $('userBtn'), pop = $('userPop');
+  if (!btn || !pop) return;
+  btn.innerHTML = avatarHtml(name, uid, hash) + `<span class="user-name">${escapeHtml(name)}</span><span class="user-chev" aria-hidden="true">${ICON.chevron}</span>`;
+  pop.innerHTML =
+    `<div class="up-head">${avatarHtml(name, uid, hash, 'avatar-lg')}<div><b>${escapeHtml(name)}</b><small>${uid ? 'ID ' + escapeHtml(uid) : ''}</small></div></div>` +
+    `<button type="button" class="up-item" role="menuitem" data-up="servers">Server wechseln</button>` +
+    `<button type="button" class="up-item" role="menuitem" data-up="lang" data-no-i18n>${(window.StafforaI18n && StafforaI18n.lang === 'en') ? 'Deutsch' : 'English'}</button>` +
+    `<a class="up-item" role="menuitem" href="/">Website</a>` +
+    `<a class="up-item" role="menuitem" href="/staff/" id="upStaff" hidden>Staff-Bereich</a>` +
+    `<button type="button" class="up-item up-danger" role="menuitem" data-up="logout">Abmelden</button>`;
+  pop.querySelector('[data-up="servers"]').onclick = () => { closeUserMenu(); if (window.DashUI) DashUI.openPicker(); };
+  pop.querySelector('[data-up="lang"]').onclick = () => {
+    const next = (window.StafforaI18n && StafforaI18n.lang === 'en') ? 'de' : 'en';
+    closeUserMenu();
+    if (window.StafforaI18n) StafforaI18n.set(next);
+    if (state.guildId) { state.settings.language = next; state.pending.language = next; markDirty(); if (state.currentCat) openCategory(state.currentCat); }
+    paintUser(name, uid, hash);
+  };
+  pop.querySelector('[data-up="logout"]').onclick = () => { API.logout(); forceDiscordLogin(location.origin + '/dashboard/'); };
+  // Staff-Link nur zeigen, wenn die Anmeldung dort Zugang hat. Eigener fetch: ein 401 darf hier niemanden abmelden.
+  try {
+    const base = String(window.STAFFORA_API || '').replace(/\/$/, '');
+    const tok = API && API.getToken && API.getToken();
+    if (base && tok) {
+      fetch(base + '/api/staff-portal/me', { headers: { Authorization: 'Bearer ' + tok, Accept: 'application/json' }, mode: 'cors', credentials: 'omit' })
+        .then(r => (r.ok ? r.json() : null))
+        .then(j => { const a = $('upStaff'); if (a && j && j.ok !== false && (j.id || j.username)) a.hidden = false; })
+        .catch(() => {});
+    }
+  } catch (_) {}
+}
+function closeUserMenu(){
+  const btn = $('userBtn'), pop = $('userPop');
+  if (pop) pop.hidden = true;
+  if (btn) btn.setAttribute('aria-expanded', 'false');
+}
 function bindUi(){
   buildNav();
   const picker = $('serverPicker');
@@ -2170,12 +2533,17 @@ function bindUi(){
   const gs = $('globalSearch');
   if(gs){
     gs.oninput = e=>{
-      const q = e.target.value.toLowerCase();
-      document.querySelectorAll('.nav-link').forEach(x=>{
-        x.style.display = x.textContent.toLowerCase().includes(q) ? 'flex' : 'none';
-      });
-      document.querySelectorAll('.nav-group').forEach(g=>{
-        g.style.display = [...g.querySelectorAll('.nav-link')].some(x=>x.style.display!=='none') ? 'block' : 'none';
+      const q = e.target.value.trim().toLowerCase();
+      const nv = $('categories'); if (!nv) return;
+      nv.classList.toggle('searching', !!q);
+      const hit = (x) => {
+        const hub = x.closest('.nav-hub');
+        return !q || x.textContent.toLowerCase().includes(q) || (hub && hub.dataset.group.toLowerCase().includes(q));
+      };
+      nv.querySelectorAll('.nav-link[data-cat]').forEach(x => { x.style.display = hit(x) ? '' : 'none'; });
+      nv.querySelectorAll('.nav-hub').forEach(h => { h.style.display = (!q || [...h.querySelectorAll('.nav-link[data-cat]')].some(x => x.style.display !== 'none')) ? '' : 'none'; });
+      nv.querySelectorAll('.nav-group').forEach(g => {
+        g.style.display = (!q || [...g.querySelectorAll('.nav-link[data-cat]')].some(x => x.style.display !== 'none' && !(x.closest('.nav-hub') && x.closest('.nav-hub').style.display === 'none'))) ? '' : 'none';
       });
     };
   }
@@ -2229,20 +2597,7 @@ async function boot(){
     const name = u.username || u.global_name || me.username || me.global_name || 'User';
     const avatarHash = u.avatar || me.avatar;
     const uid = u.id || me.id;
-    const su = document.querySelector('.side-user');
-    if(su){
-      const letter = (name||'U').charAt(0).toUpperCase();
-      let avHtml = `<span class="avatar">${letter}</span>`;
-      if(avatarHash && uid){
-        const url = String(avatarHash).startsWith('http')
-          ? avatarHash
-          : `https://cdn.discordapp.com/avatars/${uid}/${avatarHash}.png?size=64`;
-        avHtml = `<span class="avatar" style="background-image:url(${url});background-size:cover"></span>`;
-      }
-      su.innerHTML = `${avHtml}<span class="grow"><b>${escapeHtml(name)}</b><small>eingeloggt</small></span><button type="button" class="btn btn-sm btn-ghost" id="logoutBtn">Abmelden</button>`;
-      const lo = $('logoutBtn');
-      if(lo) lo.onclick = ()=>{ API.logout(); forceDiscordLogin(location.origin + '/dashboard/'); };
-    }
+    paintUser(name, uid, avatarHash);
   } catch(e){
     // invalid/expired session → Discord OAuth again
     try { API.logout(); } catch(_){}
@@ -2367,13 +2722,16 @@ async function wireRank(catId){
   try { data = await API.get(base); }
   catch (e) { host.innerHTML = '<div class="rc-note rc-bad">' + escapeHtml(e.message || 'Konnte nicht geladen werden') + '</div>'; return; }
   if (state.currentCat !== 'ranglaufbahn' || !host.isConnected) return;
+  if (!data || !data.config || !Array.isArray(data.config.groups)) { host.innerHTML = '<div class="rc-note rc-bad">Die Ranglaufbahn konnte nicht geladen werden. Bitte die Seite neu laden.</div>'; return; }
 
   const roleMap = new Map((data.roles || []).map(r => [r.id, r]));
   const perms = data.permissions || [];
   const cfg = JSON.parse(JSON.stringify(data.config));
+  // Ältere Konfigurationen speichern Rollen als reine IDs – in {roleId,label} umwandeln.
+  (cfg.groups || []).forEach(g => { g.roles = (Array.isArray(g.roles) ? g.roles : []).map(r => (r && typeof r === 'object') ? r : { roleId: String(r || ''), label: '' }).filter(r => r.roleId); });
   cfg.groups.forEach(g => { g.permissions = g.permissions || {}; g.requirements = g.requirements || {}; g.roles = g.roles || []; });
   const open = new Set(cfg.groups.length <= 4 ? cfg.groups.map(g => g.id) : []);
-  let dirty = !!data.legacy, saving = false, messages = [];
+  let dirty = !!data.legacy, saving = false, messages = [], poolQuery = '';
   if (data.legacy) messages = [{ level: 'warn', text: 'Es wird noch die alte Rangliste verwendet. Speichere einmal, um sie in Gruppen umzuwandeln.' }];
   state.extraSavers.rank = async () => { if (!dirty) return true; await save(); return !dirty; };
   setExtraDirty('rank', dirty);
@@ -2398,10 +2756,10 @@ async function wireRank(catId){
     const tag = n > 1 ? (i === 0 ? 'Höchster Rang' : i === n - 1 ? 'Niedrigster Rang' : 'Rang ' + (i + 1)) : 'Rang 1';
     let body = '';
     if (isOpen) {
-      const rows = g.roles.length ? g.roles.map((r, ri) => '<div class="rc-role">' + chip(r.roleId) +
+      const rows = g.roles.length ? g.roles.map((r, ri) => '<div class="rc-role" data-drag-role="' + escapeHtml(r.roleId) + '" data-from="' + escapeHtml(g.id) + '"><span class="rc-grip" aria-hidden="true">⠿</span>' + chip(r.roleId) +
         '<input class="rc-input" data-f="label" data-gid="' + escapeHtml(g.id) + '" data-ri="' + ri + '" maxlength="32" placeholder="Eigener Name (optional)" value="' + escapeHtml(r.label || '') + '">' +
         '<button type="button" class="rc-ib danger" data-act="rmrole" data-gid="' + escapeHtml(g.id) + '" data-ri="' + ri + '" title="Rolle aus der Gruppe entfernen">✕</button></div>').join('')
-        : '<div class="rc-note">Noch keine Rolle. Füge bestehende Discord-Rollen hinzu – es werden keine neuen Rollen erstellt.</div>';
+        : '<div class="rc-note rc-dropnote">Noch keine Rolle. Zieh Rollen aus „Rollen ziehen“ hierher – es werden keine neuen Rollen erstellt.</div>';
       const permHtml = perms.map(p => '<label class="rc-check"><input type="checkbox" data-perm="' + p.key + '" data-gid="' + escapeHtml(g.id) + '"' + (g.permissions[p.key] ? ' checked' : '') + '>' + escapeHtml(p.label) + '</label>').join('');
       const rq = cfg.requirements || {};
       const req = (on, label, field) => '<div class="rc-req' + (on ? '' : ' off') + '"><span>' + label + (on ? '' : ' (oben deaktiviert)') + '</span>' + field + '</div>';
@@ -2414,7 +2772,8 @@ async function wireRank(catId){
         req(rq.feedback, 'Mindestens Feedbacks', num(g.requirements.feedbackCount, 'req.feedbackCount', g, 1, 10000)) +
         '</div><div class="rc-note" style="margin-top:4px">0 = keine Anforderung für diesen Wert.</div></div></div>';
     }
-    return '<article class="rc-group" data-gid="' + escapeHtml(g.id) + '"><header>' +
+    const mini = isOpen ? '' : '<div class="rc-mini">' + (g.roles.length ? g.roles.map(r => '<span data-drag-role="' + escapeHtml(r.roleId) + '" data-from="' + escapeHtml(g.id) + '">' + chip(r.roleId) + '</span>').join('') : '<span class="rc-note">Rollen hierher ziehen</span>') + '</div>';
+    return '<article class="rc-group" data-drop="group" data-gid="' + escapeHtml(g.id) + '"><header title="Zum Verschieben ziehen">' +
       '<button type="button" class="rc-handle" data-handle title="Ziehen zum Sortieren" aria-label="Gruppe verschieben">⠿</button>' +
       '<span class="rc-rank">' + tag + '</span>' +
       '<input class="rc-name" data-f="name" data-gid="' + escapeHtml(g.id) + '" maxlength="40" value="' + escapeHtml(g.name) + '" placeholder="Gruppenname">' +
@@ -2422,21 +2781,28 @@ async function wireRank(catId){
       '<button type="button" class="rc-ib" data-act="up" data-gid="' + escapeHtml(g.id) + '" title="Nach oben"' + (i === 0 ? ' disabled' : '') + '>▲</button>' +
       '<button type="button" class="rc-ib" data-act="down" data-gid="' + escapeHtml(g.id) + '" title="Nach unten"' + (i === n - 1 ? ' disabled' : '') + '>▼</button>' +
       '<button type="button" class="rc-ib" data-act="toggle" data-gid="' + escapeHtml(g.id) + '" title="Ein-/Ausklappen">' + (isOpen ? '▴' : '▾') + '</button>' +
-      '<button type="button" class="rc-ib danger" data-act="del" data-gid="' + escapeHtml(g.id) + '" title="Gruppe löschen">🗑</button></header>' + body + '</article>';
+      '<button type="button" class="rc-ib danger" data-act="del" data-gid="' + escapeHtml(g.id) + '" title="Gruppe löschen">🗑</button></header>' + mini + body + '</article>';
   }
 
   function render(){
     const rq = cfg.requirements || (cfg.requirements = { xp: true, duty: false, feedback: false, windowDays: 30 });
-    const chips = (ids, rm) => ids.map((id, i) => chip(id, ' <span class="rc-x" data-act="' + rm + '" data-i="' + i + '" title="Entfernen">✕</span>')).join('') || '<span class="rc-note">keine</span>';
+    const from = { rmbase: 'base', rmsusp: 'susp' };
+    const chips = (ids, rm) => ids.map((id, i) => '<span data-drag-role="' + escapeHtml(id) + '" data-from="' + from[rm] + '">' + chip(id, ' <span class="rc-x" data-act="' + rm + '" data-i="' + i + '" title="Entfernen">✕</span>') + '</span>').join('') || '<span class="rc-note">keine – Rollen hierher ziehen</span>';
+    const u0 = used();
+    const poolRoles = (data.roles || []).filter(r => !r.managed && !u0.has(r.id) && (!poolQuery || String(r.name).toLowerCase().includes(poolQuery)));
+    const pool = '<div class="rc-pool" data-drop="pool"><div class="rc-pool-head"><b>Rollen ziehen</b><span class="rc-note">Rolle anfassen und auf eine Gruppe, die Basis- oder Suspendierungs-Rollen ziehen. Zurück hierher ziehen = entfernen.</span>' +
+      '<input class="rc-input rc-pool-q" placeholder="Rolle suchen" value="' + escapeHtml(poolQuery) + '" aria-label="Rolle suchen"></div>' +
+      '<div class="rc-pool-list">' + (poolRoles.length ? poolRoles.map(r => '<span data-drag-role="' + escapeHtml(r.id) + '" data-from="pool">' + chip(r.id) + '</span>').join('') : '<span class="rc-note">Keine freien Rollen' + (poolQuery ? ' für „' + escapeHtml(poolQuery) + '“' : '') + '.</span>') + '</div></div>';
     host.innerHTML =
-      '<div class="rc-bar"><b>Ranglaufbahn</b> <span class="rc-note">Oben = höchster Rang · Gruppen am Griff ⠿ ziehen oder mit ▲▼ verschieben</span>' + (dirty ? ' <span class="rc-badge">Ungespeicherte Änderungen</span>' : '') + '</div>' +
+      '<div class="rc-bar"><b>Ranglaufbahn</b> <span class="rc-note">Oben = höchster Rang · Karten zum Sortieren ziehen · Rollen per Ziehen zuordnen</span>' + (dirty ? ' <span class="rc-badge">Ungespeicherte Änderungen</span>' : '') + '</div>' +
       '<div class="rc-bar"><button type="button" class="btn btn-primary" data-act="save"' + (saving ? ' disabled' : '') + '>' + (saving ? 'Speichert…' : 'Ranglaufbahn speichern') + '</button>' +
       '<button type="button" class="btn" data-act="addgroup">＋ Gruppe</button><button type="button" class="btn" data-act="check">Systemcheck</button></div>' +
       '<div class="rc-msgs">' + messages.map(m => '<div class="rc-msg ' + m.level + '">' + ({ error: '❌ ', warn: '⚠️ ', info: 'ℹ️ ', ok: '✅ ' }[m.level] || '') + escapeHtml(m.text) + '</div>').join('') + '</div>' +
+      pool +
       '<div class="rc-list">' + (cfg.groups.length ? cfg.groups.map(groupHtml).join('') : '<div class="rc-empty">Noch keine Gruppen. Lege mit „＋ Gruppe“ die erste an und füge bestehende Discord-Rollen hinzu.</div>') + '</div>' +
       '<article class="settings-card glass"><div class="card-head"><div><h3>Allgemein</h3><p>Gilt für alle Gruppen und alle Team-Commands und Panels.</p></div></div><div class="card-body" style="display:flex;flex-direction:column;gap:12px">' +
-      '<div><b>Basisrollen</b><div class="rc-note">Bei der Aufnahme vergeben, bei „Staff entfernen“ entzogen, bei Rangwechseln behalten.</div><div class="rc-chips">' + chips(cfg.baseRoleIds || [], 'rmbase') + addSelect('addbase', '') + '</div></div>' +
-      '<div><b>Suspendierungs-Rollen</b><div class="rc-note">Wer suspendiert ist, verliert die Gruppen-Rollen und bekommt diese Rollen. Beim Entsuspendieren kommt alles zurück.</div><div class="rc-chips">' + chips(cfg.suspendRoleIds || [], 'rmsusp') + addSelect('addsusp', '') + '</div></div>' +
+      '<div><b>Basisrollen</b><div class="rc-note">Bei der Aufnahme vergeben, bei „Staff entfernen“ entzogen, bei Rangwechseln behalten.</div><div class="rc-chips" data-drop="base">' + chips(cfg.baseRoleIds || [], 'rmbase') + addSelect('addbase', '') + '</div></div>' +
+      '<div><b>Suspendierungs-Rollen</b><div class="rc-note">Wer suspendiert ist, verliert die Gruppen-Rollen und bekommt diese Rollen. Beim Entsuspendieren kommt alles zurück.</div><div class="rc-chips" data-drop="susp">' + chips(cfg.suspendRoleIds || [], 'rmsusp') + addSelect('addsusp', '') + '</div></div>' +
       '<div><b>Anforderungen für Rangaufstiege</b><div class="rc-note">Aktive Anforderungen müssen für einen Uprank erfüllt sein. Standard: nur XP.</div><div class="rc-chips">' +
       '<label class="rc-check"><input type="checkbox" data-g="req.xp"' + (rq.xp ? ' checked' : '') + '>XP</label>' +
       '<label class="rc-check"><input type="checkbox" data-g="req.duty"' + (rq.duty ? ' checked' : '') + '>Dienstzeit</label>' +
@@ -2509,6 +2875,11 @@ async function wireRank(catId){
     }
   });
   host.addEventListener('input', (ev) => {
+    if (ev.target.classList && ev.target.classList.contains('rc-pool-q')) {
+      poolQuery = ev.target.value.trim().toLowerCase();
+      const pos = ev.target.selectionStart; render(); const qi = q('.rc-pool-q'); if (qi) { qi.focus(); try { qi.setSelectionRange(pos, pos); } catch (_) {} }
+      return;
+    }
     const t = ev.target; const f = t.dataset && t.dataset.f; if (!f) return;
     const g = find(t.dataset.gid); if (!g) return;
     if (f === 'name') g.name = t.value;
@@ -2519,7 +2890,11 @@ async function wireRank(catId){
 
   // ---- Drag & Drop (Maus und Touch über Pointer Events) ----
   host.addEventListener('pointerdown', (ev) => {
-    const h = ev.target.closest && ev.target.closest('[data-handle]'); if (!h) return;
+    if (!ev.target.closest) return;
+    if (ev.target.closest('[data-drag-role]')) return; // Rolle wird gezogen (eigener Ablauf unten)
+    let h = ev.target.closest('[data-handle]');
+    if (!h) { const hd = ev.target.closest('.rc-group > header'); if (hd && !ev.target.closest('input,button,select,textarea,a,label')) h = hd; }
+    if (!h) return;
     if (ev.button !== undefined && ev.button > 0) return;
     const card = h.closest('.rc-group'); const list = card && card.parentElement; if (!list) return;
     ev.preventDefault();
@@ -2555,6 +2930,58 @@ async function wireRank(catId){
     h.addEventListener('pointermove', move); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', cancel); document.addEventListener('keydown', esc);
   });
 
+  // ---- Rollen ziehen: aus dem Pool / zwischen Gruppen / zu Basis- und Suspendierungs-Rollen ----
+  const listOf = (where) => where === 'base' ? (cfg.baseRoleIds = cfg.baseRoleIds || []) : where === 'susp' ? (cfg.suspendRoleIds = cfg.suspendRoleIds || []) : null;
+  function moveRole(roleId, fromWhere, toWhere) {
+    if (!roleId || fromWhere === toWhere) return false;
+    // aus der Quelle entfernen
+    if (fromWhere !== 'pool') {
+      const l = listOf(fromWhere);
+      if (l) { const i = l.indexOf(roleId); if (i >= 0) l.splice(i, 1); }
+      else { const g = find(fromWhere); if (g) g.roles = g.roles.filter(r => r.roleId !== roleId); }
+    }
+    if (toWhere === 'pool') return true;
+    if (used().has(roleId)) return true; // steht schon woanders → nicht doppelt
+    const l2 = listOf(toWhere);
+    if (l2) l2.push(roleId);
+    else { const g2 = find(toWhere); if (!g2) return false; g2.roles.push({ roleId, label: '' }); open.add(g2.id); }
+    return true;
+  }
+  host.addEventListener('pointerdown', (ev) => {
+    const src = ev.target.closest && ev.target.closest('[data-drag-role]'); if (!src) return;
+    if (ev.target.closest('input,button,select,textarea,.rc-x')) return;
+    if (ev.button !== undefined && ev.button > 0) return;
+    const roleId = src.dataset.dragRole, fromWhere = src.dataset.from;
+    const sx = ev.clientX, sy = ev.clientY; let ghost = null, over = null, lastY = sy, scroller = null;
+    const target = (x, y) => { const el = document.elementFromPoint(x, y); const z = el && el.closest && el.closest('[data-drop]'); return z && host.contains(z) ? z : null; };
+    const begin = () => {
+      const label = src.querySelector('.rc-chip'); ghost = (label || src).cloneNode(true); ghost.classList.add('rc-ghost'); document.body.appendChild(ghost);
+      src.classList.add('rc-src'); host.classList.add('rc-dragmode');
+      scroller = setInterval(() => { if (lastY < 90) window.scrollBy(0, -14); else if (lastY > (window.innerHeight || 800) - 90) window.scrollBy(0, 14); }, 30);
+    };
+    const move = (e) => {
+      lastY = e.clientY;
+      if (!ghost) { if (Math.abs(e.clientX - sx) + Math.abs(e.clientY - sy) < 6) return; begin(); }
+      e.preventDefault();
+      ghost.style.left = (e.clientX + 12) + 'px'; ghost.style.top = (e.clientY + 8) + 'px';
+      const z = target(e.clientX, e.clientY);
+      if (z !== over) { if (over) over.classList.remove('rc-over'); over = z; if (over) over.classList.add('rc-over'); }
+    };
+    const end = (e, commit) => {
+      document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', cancel);
+      if (scroller) clearInterval(scroller);
+      if (over) over.classList.remove('rc-over');
+      host.classList.remove('rc-dragmode'); src.classList.remove('rc-src');
+      if (!ghost) return; ghost.remove();
+      if (!commit) return;
+      const z = target(e.clientX, e.clientY); if (!z) return;
+      const toWhere = z.dataset.drop === 'group' ? z.dataset.gid : z.dataset.drop;
+      if (moveRole(roleId, fromWhere, toWhere)) { mark(); render(); }
+    };
+    const up = (e) => end(e, true); const cancel = (e) => end(e, false);
+    document.addEventListener('pointermove', move, { passive: false }); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', cancel);
+  });
+
   render();
 }
 
@@ -2563,7 +2990,7 @@ function wireLive(catId){
   const panel = $('settingsPanel');
   if (!panel) return;
   panel.querySelectorAll('.live-block').forEach(n => n.remove());
-  if (!['teamsperre','testphase','temprollen','giveaway','houses','icnames'].includes(catId)) return;
+  if (!['teamsperre','testphase','temprollen','giveaway','houses','icnames','sanktionen','logview','factions','security','automod','permrollen','serverstats','medien','welcome','tickets','warteraum','zugriff','botprofil','teamdash','premium','custombot'].includes(catId)) return;
   if (!state.guildId || !API || !API.getToken()) return;
   const gid = state.guildId, base = '/api/guilds/' + gid;
   const say = (m) => toast(String(m || '').slice(0, 140));
@@ -2571,7 +2998,7 @@ function wireLive(catId){
   const mk = (title, hint, inner, withRefresh) => {
     const el = document.createElement('article');
     el.className = 'settings-card glass live-block';
-    el.innerHTML = '<div class="card-head"><div><h3>' + title + ' <span class="chip-live">Sofort aktiv</span></h3><p>' + hint + '</p></div>' +
+    el.innerHTML = '<div class="card-head"><div><h3>' + title + infoTip(hint) + '</h3></div>' +
       (withRefresh ? '<button type="button" class="icon-btn live-refresh" title="Liste aktualisieren" aria-label="Liste aktualisieren">' + ICON.refresh + '</button>' : '') +
       '</div><div class="card-body">' + inner + '</div>';
     gridHost.appendChild(el);
@@ -2596,8 +3023,13 @@ function wireLive(catId){
     b.onclick = async () => { b.classList.add('is-spinning'); try { await load(); } finally { b.classList.remove('is-spinning'); } };
   };
   const act = async (fn, okMsg, reload) => {
+    // Lade-Zustand am gedrückten Knopf (verhindert Doppelklicks)
+    const b = document.activeElement && document.activeElement.classList && document.activeElement.classList.contains('btn') ? document.activeElement : null;
+    if (b && b.classList.contains('is-busy')) return;
+    if (b) b.classList.add('is-busy');
     try { await fn(); say(okMsg); if (reload) reload(); }
     catch (e) { say(e && e.message ? e.message : 'Fehlgeschlagen'); }
+    finally { if (b && b.isConnected) b.classList.remove('is-busy'); }
   };
   const picker = () => row('Mitglied', '<div class="mp-row">' + input('mp-q', 'Name oder ID') + btn('mp-go', 'Suchen') + '<select class="mp-sel"><option value="">— zuerst suchen —</option></select></div>');
   const wirePicker = (el) => {
@@ -2615,6 +3047,447 @@ function wireLive(catId){
     q.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); go(); } });
     return () => sel.value || (/^\d{15,22}$/.test(q.value.trim()) ? q.value.trim() : '');
   };
+
+  if (catId === 'sanktionen') {
+    gridHost.innerHTML = ''; // keine Einstellungskarten, nur Live-Listen
+    const dateOf = (ts) => ts ? new Date(ts).toLocaleDateString(LOC(), { day: '2-digit', month: '2-digit', year: 'numeric' }) : '—';
+    const ask = (q) => { const v = window.prompt(q); return v === null ? null : v.trim(); };
+
+    // 1) Discord-Bans
+    const bansEl = mk('Discord-Bans', 'Alle aktuellen Bans dieses Servers. Beim Entbannen bekommt die Person eine Nachricht, wenn der Bot sie noch erreichen kann.',
+      row('Suche', '<div class="mp-row">' + input('sb-q', 'Name, ID oder Grund') + btn('sb-search', 'Suchen') + '</div>') + '<div class="live-list">' + empty('Lade …') + '</div>', true);
+    const bansList = bansEl.querySelector('.live-list');
+    const loadBans = async () => {
+      try {
+        const r = await API.get(base + '/bans?q=' + encodeURIComponent(bansEl.querySelector('.sb-q').value.trim()));
+        const it = (r && r.items) || [];
+        bansList.innerHTML = it.length
+          ? it.map(b => listRow('<b>' + escapeHtml(b.tag) + '</b> <span class="muted">' + escapeHtml(b.id) + '</span><br><span class="muted">' + escapeHtml(b.reason || 'Kein Grund angegeben') + '</span>', btn('btn-sm sb-unban', 'Entbannen', 'data-id="' + escapeHtml(b.id) + '"'))).join('') + (r.total > it.length ? empty('Zeigt ' + it.length + ' von ' + r.total + '. Mit der Suche eingrenzen.') : '')
+          : empty('Keine Bans gefunden.');
+        bansList.querySelectorAll('.sb-unban').forEach(b => { b.onclick = () => {
+          const why = ask('Grund für die Entbannung (optional):'); if (why === null) return;
+          act(() => API.post(base + '/bans/' + b.dataset.id + '/unban', { reason: why }), 'Entbannt', loadBans);
+        }; });
+      } catch (e) { bansList.innerHTML = empty(escapeHtml(e.message || 'Konnte Bans nicht laden.')); }
+    };
+    bindRefresh(bansList, loadBans);
+    bansEl.querySelector('.sb-search').onclick = loadBans;
+    bansEl.querySelector('.sb-q').addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); loadBans(); } });
+
+    // 2) Person bannen
+    const banEl = mk('Person bannen', 'Bannt per Discord-ID, auch ohne dass die Person auf dem Server ist. Sie bekommt vorher eine Nachricht mit dem Grund.',
+      row('Discord-ID', input('sb-id', '123456789012345678', 'inputmode="numeric" maxlength="22"')) + row('Grund', input('sb-reason', 'Pflichtfeld', 'maxlength="400"')) +
+      '<div class="live-actions">' + btn('btn-danger sb-ban', 'Bannen') + '</div>');
+    banEl.querySelector('.sb-ban').onclick = () => {
+      const id = banEl.querySelector('.sb-id').value.trim(), reason = banEl.querySelector('.sb-reason').value.trim();
+      if (!/^\d{15,22}$/.test(id)) { say('Bitte eine gültige Discord-ID eingeben'); return; }
+      if (!reason) { say('Bitte einen Grund angeben'); return; }
+      if (!window.confirm('Diese Person wirklich bannen?')) return;
+      act(async () => { await API.post(base + '/bans', { userId: id, reason }); banEl.querySelector('.sb-id').value = ''; banEl.querySelector('.sb-reason').value = ''; }, 'Gebannt', loadBans);
+    };
+
+    // 3) Ingame-Bans
+    const inBans = listBox('Ingame-Bans', 'Aktive Bans aus dem Ingame-Server. Entbannen trägt den Unban ein.');
+    const loadInBans = async () => {
+      try {
+        const r = await API.get(base + '/ingame/bans?activeOnly=1');
+        const it = (r && r.bans) || [];
+        inBans.innerHTML = it.length
+          ? it.slice(0, 100).map(b => listRow('<b>' + escapeHtml(b.roblox_username || '?') + '</b> <span class="muted">' + escapeHtml(b.duration_label || (b.is_perma ? 'Permanent' : '')) + ' · seit ' + dateOf(b.created_at) + '</span><br><span class="muted">' + escapeHtml(b.reason || 'Kein Grund angegeben') + '</span>', btn('btn-sm sb-inunban', 'Entbannen', 'data-id="' + escapeHtml(String(b.id)) + '"'))).join('')
+          : empty('Keine aktiven Ingame-Bans.');
+        inBans.querySelectorAll('.sb-inunban').forEach(b => { b.onclick = () => {
+          const why = ask('Grund für den Unban (optional):'); if (why === null) return;
+          act(() => API.post(base + '/ingame/bans/' + b.dataset.id + '/unban', { reason: why || 'Manueller Unban' }), 'Unban eingetragen', () => { loadInBans(); loadReq(); });
+        }; });
+      } catch (e) { inBans.innerHTML = empty(escapeHtml(e.message || 'Keine Ingame-Berechtigung oder Ingame ist nicht eingerichtet.')); }
+    };
+    bindRefresh(inBans, loadInBans);
+
+    // 4) Entbannungsanträge
+    const reqs = listBox('Entbannungsanträge', 'Offene Anträge von der Ban-Appeal-Seite. Die Person bekommt eine Nachricht mit deiner Entscheidung.');
+    const loadReq = async () => {
+      try {
+        const r = await API.get(base + '/ingame/unban-requests?status=pending');
+        const it = (r && r.requests) || [];
+        reqs.innerHTML = it.length
+          ? it.map(q => listRow('<b>' + escapeHtml(q.roblox_username || '?') + '</b> <span class="muted">Antrag #' + escapeHtml(String(q.id)) + ' · ' + dateOf(q.created_at) + '</span><br><span class="muted">' + escapeHtml(Object.values(q.answers || {}).map(String).join(' · ').slice(0, 280) || 'Keine Antworten') + '</span>',
+              btn('btn-primary btn-sm sb-yes', 'Annehmen', 'data-id="' + q.id + '"') + btn('btn-danger btn-sm sb-no', 'Ablehnen', 'data-id="' + q.id + '"'))).join('')
+          : empty('Keine offenen Anträge.');
+        const decide = (id, approved) => {
+          const note = ask(approved ? 'Notiz zur Annahme (optional):' : 'Begründung der Ablehnung:'); if (note === null) return;
+          if (!approved && !note) { say('Bitte eine Begründung angeben'); return; }
+          act(() => API.post(base + '/ingame/unban-requests/' + id + '/review', { approved, note }), approved ? 'Antrag angenommen' : 'Antrag abgelehnt', () => { loadReq(); loadInBans(); });
+        };
+        reqs.querySelectorAll('.sb-yes').forEach(b => { b.onclick = () => decide(b.dataset.id, true); });
+        reqs.querySelectorAll('.sb-no').forEach(b => { b.onclick = () => decide(b.dataset.id, false); });
+      } catch (e) { reqs.innerHTML = empty(escapeHtml(e.message || 'Keine Ingame-Berechtigung oder Ingame ist nicht eingerichtet.')); }
+    };
+    bindRefresh(reqs, loadReq);
+    loadBans(); loadInBans(); loadReq();
+    return;
+  }
+
+  if (catId === 'permrollen') {
+    const box = listBox('Gemerkte Rollen', 'Mitglieder, die den Server verlassen haben. Bei ihrem Wiederbeitritt bekommen sie diese Rollen zurück. „Vergessen“ löscht den Eintrag.');
+    const load = async () => {
+      try {
+        const r = await API.get(base + '/perm-roles');
+        const items = (r && r.items) || [];
+        box.innerHTML = items.length ? items.map(it => listRow(
+          '<b>' + escapeHtml(it.name || it.userId) + '</b> · ' + it.roles.map((id, i) => '@' + escapeHtml(it.roleNames[i] || id)).join(', ') + ' · ' + new Date(it.at).toLocaleDateString(LOC()),
+          btn('btn-outline pr-forget', 'Vergessen', 'data-u="' + escapeHtml(it.userId) + '"')
+        )).join('') : empty('Noch niemand – sobald jemand mit einer Perm-Rolle den Server verlässt, steht er hier.');
+        box.querySelectorAll('.pr-forget').forEach(b => { b.onclick = () => act(() => API.del(base + '/perm-roles/' + b.dataset.u), 'Eintrag gelöscht', load); });
+      } catch (e) { box.innerHTML = empty(escapeHtml(e.message || 'Laden fehlgeschlagen')); }
+    };
+    bindRefresh(box, load);
+    load();
+    return;
+  }
+
+  if (['medien', 'welcome', 'tickets', 'warteraum'].includes(catId)) {
+    if (catId !== 'medien' && ((state.coll && state.coll.cat === catId) || (typeof collGateLocked === 'function' && collGateLocked(catId)))) return;
+    const WANT = {
+      medien: ['welcomeImage', 'leaveImage', 'welcomeBackground', 'leaveBackground', 'ticketPanel', 'ticketCreate', 'ticketClose', 'warteraumMusic', 'warteraumVoice'],
+      welcome: ['welcomeImage', 'leaveImage', 'welcomeBackground', 'leaveBackground'],
+      tickets: ['ticketPanel', 'ticketCreate', 'ticketClose'],
+      warteraum: ['warteraumMusic', 'warteraumVoice']
+    }[catId];
+    const MODE_TXT = { karte: 'Karte mit Avatar', banner: 'Staffora-Bild', bild: 'Eigenes Bild', aus: 'Kein Bild' };
+    const HINT = {
+      welcomeImage: 'Unter der Willkommens-Nachricht. „Karte mit Avatar“ wird für jedes neue Mitglied erzeugt (Name, Avatar, Mitgliederzahl). Eigene Bilder dürfen GIFs sein und bleiben animiert.',
+      leaveImage: 'Unter der Abschieds-Nachricht. Gleiche Möglichkeiten wie bei Willkommen.',
+      welcomeBackground: 'Optionaler Hintergrund für die Willkommens-Karte. Bei GIFs wird das erste Bild genommen.',
+      leaveBackground: 'Optionaler Hintergrund für die Abschieds-Karte.',
+      ticketPanel: 'Bild im Ticket-Panel. Danach das Panel neu senden.',
+      ticketCreate: 'Bild in der Nachricht, wenn ein Ticket geöffnet wird.',
+      ticketClose: 'Bild in der DM an die Person, wenn ihr Ticket geschlossen wird.',
+      warteraumMusic: 'Läuft im Warteraum, solange jemand wartet. Ohne eigene Datei läuft die Staffora-Ansage.',
+      warteraumVoice: 'Eigene Ansage (z. B. „Bitte warte kurz, gleich ist jemand da“). Läuft beim Betreten vor der Musik.'
+    };
+    const box = mk(catId === 'medien' ? 'Bilder, GIFs und Töne' : (catId === 'warteraum' ? 'Musik & Ansage' : 'Bilder'),
+      'Staffora-Bilder, eigene Bilder (PNG, JPG, WebP, GIF bis 8 MB) und eigene Töne (MP3, OGG, WAV, M4A bis 25 MB). Alles wird auch in der Datenbank gesichert.',
+      '<div class="md-grid">' + empty('Lade …') + '</div>', true);
+    const grid = box.querySelector('.md-grid');
+    const readFile = (f) => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => no(new Error('Datei konnte nicht gelesen werden.')); r.readAsDataURL(f); });
+    const sizeTxt = (n) => n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+    let data = null;
+    const render = () => {
+      const sl = data.slots;
+      grid.innerHTML = WANT.map((k) => {
+        const it = sl[k]; if (!it) return '';
+        const audio = it.kind === 'audio';
+        const prev = audio
+          ? (it.own ? '<audio controls preload="none" src="' + escapeHtml(API.abs(it.own.url || '')) + '"></audio>' : '<span class="live-empty">' + (k === 'warteraumMusic' ? 'Standard: Staffora-Ansage' : 'Keine eigene Ansage') + '</span>')
+          : (it.preview ? '<img alt="" loading="lazy" src="' + escapeHtml(API.abs(it.preview)) + '">' : (it.mode === 'karte' ? '<img alt="" data-src-auth src="data:," data-path="' + escapeHtml(base + '/media/preview/' + (k === 'leaveImage' ? 'leave' : 'welcome') + '?t=' + Date.now()) + '">' : '<span class="live-empty">' + (it.mode === 'aus' ? 'Kein Bild' : 'Noch nichts hochgeladen') + '</span>'));
+        const modes = (it.modes || []).map((m) => '<button type="button" class="btn ' + (m === it.mode ? 'btn-primary' : 'btn-outline') + ' md-mode" data-k="' + k + '" data-m="' + m + '"' + (m === 'bild' && !it.own ? ' disabled title="Erst ein eigenes Bild hochladen"' : '') + '>' + MODE_TXT[m] + '</button>').join('');
+        const own = it.own ? '<span class="md-own">' + escapeHtml(it.own.name) + ' · ' + sizeTxt(it.own.size) + (it.own.animated ? ' · animiert' : '') + '</span>' + btn('btn-outline md-del', 'Entfernen', 'data-k="' + k + '"') : '';
+        const accept = audio ? 'audio/*,.mp3,.ogg,.wav,.webm,.m4a' : 'image/png,image/jpeg,image/webp,image/gif';
+        return '<div class="md-card" data-k="' + k + '"><div class="md-head"><b>' + escapeHtml(it.label) + '</b>' + infoTip(HINT[k] || '') + '</div>' +
+          '<div class="md-prev' + (audio ? ' is-audio' : '') + '">' + prev + '</div>' +
+          (modes ? '<div class="md-modes">' + modes + '</div>' : '') +
+          '<div class="mp-row"><label class="btn btn-outline md-pick">' + (audio ? 'Datei wählen' : 'Bild wählen') + '<input type="file" hidden accept="' + accept + '" data-k="' + k + '"></label>' + own + '<span class="md-st" role="status"></span></div>' +
+          (k === 'warteraumVoice' ? '<label class="md-every-row"><span>Ansage wiederholen alle … Minuten (0 = nur am Anfang)</span><input type="number" min="0" max="120" class="md-every" value="' + (Number(data.slots.voiceEvery) || 0) + '"></label>' : '') +
+          '</div>';
+      }).join('');
+      // Vorschau der Karte braucht das Login → als Blob laden
+      grid.querySelectorAll('img[data-src-auth]').forEach(async (img) => {
+        try { img.src = await API.blobUrl(img.dataset.path); }
+        catch (_) { img.replaceWith(Object.assign(document.createElement('span'), { className: 'live-empty', textContent: 'Vorschau nur mit laufendem Bot' })); }
+      });
+      grid.querySelectorAll('.md-mode').forEach((b) => { b.onclick = () => act(async () => { const r = await API.put(base + '/media/' + b.dataset.k + '/mode', { mode: b.dataset.m }); data.slots = r.slots; render(); }, 'Gespeichert'); });
+      grid.querySelectorAll('.md-del').forEach((b) => { b.onclick = () => act(async () => { const r = await API.del(base + '/media/' + b.dataset.k); data.slots = r.slots; render(); }, 'Entfernt'); });
+      grid.querySelectorAll('input[type=file]').forEach((inp) => {
+        inp.onchange = async () => {
+          const f = inp.files && inp.files[0]; if (!f) return;
+          const k = inp.dataset.k, audio = data.slots[k].kind === 'audio', max = (audio ? 25 : 8) * 1048576;
+          const st = inp.closest('.md-card').querySelector('.md-st');
+          if (f.size > max) { st.textContent = 'Zu groß (max. ' + (audio ? 25 : 8) + ' MB)'; st.dataset.state = 'err'; return; }
+          st.dataset.state = ''; st.textContent = 'Lade hoch …';
+          try {
+            const r = await API.post(base + '/media/' + k + '/upload', { data: await readFile(f) }, 180000);
+            if (r && r.error) throw new Error(r.error);
+            data.slots = r.slots; render(); say(r.animated ? 'Hochgeladen – bleibt animiert' : 'Hochgeladen');
+          } catch (e) { st.textContent = String(e.message || 'Fehlgeschlagen').slice(0, 140); st.dataset.state = 'err'; }
+        };
+      });
+      const ev = grid.querySelector('.md-every');
+      if (ev) ev.onchange = () => act(() => API.put(base + '/media/voice-every', { minutes: Number(ev.value) || 0 }), 'Gespeichert');
+    };
+    const load = async () => {
+      try { data = await API.get(base + '/media'); render(); }
+      catch (e) { grid.innerHTML = empty(escapeHtml(e.message || 'Laden fehlgeschlagen')); }
+    };
+    bindRefresh(grid, load);
+    load();
+    return;
+  }
+
+  if (catId === 'premium') {
+    const el = mk('Dein Plan', 'Premium und Custom Bot kaufst du direkt in Discord (App-Abo) oder über die Website. Partner kann man nicht kaufen – nur auf Discord beantragen.', '<div class="pl-body">' + empty('Lade …') + '</div>', true);
+    const body = el.querySelector('.pl-body');
+    const PN = { free: 'Free', premium: 'Premium', custombot: 'Custom Bot', partner: 'Partner' };
+    const load = async () => {
+      try {
+        const [b, p, cat, ords] = await Promise.all([API.get(base + '/billing'), API.get('/api/billing/plans'), API.get('/api/pay/catalog').catch(() => null), API.get(base + '/pay/orders').catch(() => ({ orders: [] }))]);
+        const pv = (cat && cat.enabled && cat.providers) || {};
+        const PVN = { stripe: 'Karte & mehr', paypal: 'PayPal', bank: 'Überweisung' };
+        // Verkauf vom Staffora-Team noch nicht freigeschaltet → „Bald verfügbar“ (der Server lehnt Käufe dann ohnehin ab)
+        const salesOpen = p.salesOpen !== false && !(cat && cat.salesOpen === false);
+        const until = b.expiresAt ? ' · läuft bis ' + new Date(b.expiresAt).toLocaleDateString(LOC()) : (b.plan !== 'free' ? ' · ohne Ablaufdatum' : '');
+        const src = { discord: 'über Discord', stripe: 'über die Website', manual: 'vom Staffora-Team' }[b.source] || '';
+        body.innerHTML = '<div class="pl-now"><span>Aktueller Plan</span><b>' + escapeHtml(PN[b.plan] || b.plan) + '</b><small>' + escapeHtml((src ? src : '') + until) + '</small>' +
+          (b.canManageStripe ? btn('btn-outline btn-sm pl-portal', 'Abo verwalten') : '') + (salesOpen || b.source === 'discord' ? btn('btn-ghost btn-sm pl-sync', 'Discord-Abo prüfen') : '') + '</div>' +
+          '<div class="pl-grid">' + p.plans.map(pl => {
+            const cur = pl.id === b.plan;
+            const ctas = [];
+            if (pl.apply && p.partnerUrl) ctas.push('<a class="btn btn-outline" href="' + escapeHtml(p.partnerUrl) + '" target="_blank" rel="noopener">Auf Discord beantragen</a>');
+            else if (pl.apply) ctas.push('<span class="live-empty">Nur auf Discord beantragen</span>');
+            if (pl.buyable && !cur && !salesOpen) ctas.push(btn('btn-outline pl-soon', 'Bald verfügbar', 'disabled aria-disabled="true"'));
+            else if (pl.buyable && !cur) {
+              if (b.store && b.store[pl.id]) ctas.push('<a class="btn btn-primary" href="' + escapeHtml(b.store[pl.id]) + '" target="_blank" rel="noopener">In Discord abonnieren</a>');
+              // Staffora Pay: Produkte (Laufzeiten) mit Preisen vom Server, je Zahlungsweg ein Knopf
+              const prods = ((cat && cat.enabled && cat.products) || []).filter(x => x.plan === pl.id);
+              const ways = Object.keys(PVN).filter(k => pv[k]);
+              prods.forEach(pr => {
+                if (!ways.length) return;
+                ctas.push('<div class="pl-prod"><span>' + escapeHtml(pr.months === 12 ? '12 Monate' : pr.months + ' Monat' + (pr.months === 1 ? '' : 'e')) + ' · <b>' + escapeHtml(pr.price) + '</b></span><div class="pl-ways">' +
+                  ways.map(w => btn('btn-outline btn-sm pl-pay', PVN[w], 'data-product="' + escapeHtml(pr.id) + '" data-provider="' + w + '"')).join('') + '</div></div>');
+              });
+              if (!(b.store && b.store[pl.id]) && !(prods.length && ways.length)) ctas.push('<span class="live-empty">Kauf noch nicht eingerichtet</span>');
+            }
+            return '<article class="pl-card' + (cur ? ' is-current' : '') + (pl.id === 'premium' ? ' is-pop' : '') + '"><header><b>' + escapeHtml(pl.name) + '</b>' + (cur ? '<span class="pl-tag">Dein Plan</span>' : '') + '</header>' +
+              '<div class="pl-price">' + escapeHtml((() => { const m1 = ((cat && cat.enabled && cat.products) || []).find(x => x.plan === pl.id && x.months === 1); return m1 ? m1.price + ' / Monat' : (pl.price || (pl.id === 'free' ? '0 €' : pl.apply ? 'auf Anfrage' : '—')); })()) + '</div>' +
+              '<ul>' + pl.features.map(f => '<li>' + escapeHtml(f) + '</li>').join('') + '</ul><div class="pl-cta">' + ctas.join('') + '</div></article>';
+          }).join('') + '</div>' +
+          ((ords.orders || []).length ? '<h3 class="pl-h">Bestellungen & Rechnungen</h3><div class="pl-orders">' + ords.orders.map(o =>
+            '<div class="pl-order"><span><b>' + escapeHtml(o.productName) + '</b><small>' + new Date(o.createdAt).toLocaleDateString(LOC()) + ' · ' + escapeHtml(PVN[o.provider] || o.provider) + (o.invoice ? ' · Rechnung ' + escapeHtml(o.invoice) : '') + '</small></span>' +
+            '<span>' + escapeHtml(o.amount) + '</span><span class="td-pill ' + ({ paid: 'ok', pending: 'warn', refunded: 'bad', failed: 'bad', expired: '' }[o.status] || '') + '">' + escapeHtml({ paid: 'Bezahlt', pending: 'Offen', refunded: 'Erstattet', failed: 'Fehlgeschlagen', expired: 'Verfallen' }[o.status] || o.status) + '</span>' +
+            (o.status === 'pending' && o.provider !== 'bank' ? btn('btn-ghost btn-sm pl-check', 'Status prüfen', 'data-order="' + escapeHtml(o.id) + '"') : '') +
+            (o.status === 'pending' && o.reference ? '<small>Verwendungszweck: <code>' + escapeHtml(o.reference) + '</code></small>' : '') + '</div>').join('') + '</div>' : '') +
+          '<p class="pl-safe">Bezahlt wird nur beim Anbieter – Staffora sieht keine Karten- oder Kontodaten. Preise und Freischaltung prüft ausschließlich der Staffora-Server.</p>';
+        body.querySelectorAll('.pl-pay').forEach(x => { x.onclick = () => act(async () => {
+          // Cloudflare Turnstile (unsichtbar; nur wenn der Server es verlangt)
+          const cfToken = window.StafforaHuman ? await StafforaHuman.token((cat && cat.turnstileSiteKey) || '', 'pay_order') : '';
+          const r = await API.post(base + '/pay/orders', { product: x.dataset.product, provider: x.dataset.provider, cfToken });
+          if (r && r.next && r.next.type === 'redirect' && /^https:\/\//.test(r.next.url)) { location.href = r.next.url; return; }
+          if (r && r.next && r.next.type === 'bank') {
+            const d = r.next.details;
+            const box = document.createElement('div'); box.className = 'pl-bank';
+            box.innerHTML = '<b>Bitte überweise</b><dl><dt>Empfänger</dt><dd>' + escapeHtml(d.holder) + '</dd><dt>IBAN</dt><dd><code>' + escapeHtml(d.iban) + '</code></dd>' + (d.bic ? '<dt>BIC</dt><dd>' + escapeHtml(d.bic) + '</dd>' : '') +
+              '<dt>Betrag</dt><dd>' + escapeHtml(d.amount) + '</dd><dt>Verwendungszweck</dt><dd><code>' + escapeHtml(d.reference) + '</code></dd></dl><small>Nur mit genau diesem Verwendungszweck. Nach Eingang schaltet das Staffora-Team frei (meist 1–2 Werktage).</small>';
+            const old = body.parentNode.querySelector('.pl-bank'); if (old) old.remove();
+            body.parentNode.insertBefore(box, body); // außerhalb von body, damit das Neuladen sie nicht wegwischt
+          }
+        }, 'Bestellung angelegt', () => setTimeout(load, 300)); });
+        body.querySelectorAll('.pl-check').forEach(x => { x.onclick = () => act(async () => { const r = await API.post(base + '/pay/orders/' + x.dataset.order + '/confirm', {}); if (r && r.ok === false) throw new Error(r.error || 'Noch nicht bezahlt'); }, 'Bezahlt – freigeschaltet', load); });
+        body.querySelectorAll('.pl-buy').forEach(x => { x.onclick = () => act(async () => { const r = await API.post(base + '/billing/checkout', { plan: x.dataset.plan, returnUrl: location.href }); if (r && r.url) location.href = r.url; }, 'Weiter zur Kasse'); });
+        const po = body.querySelector('.pl-portal'); if (po) po.onclick = () => act(async () => { const r = await API.post(base + '/billing/portal', { returnUrl: location.href }); if (r && r.url) location.href = r.url; }, 'Öffne Abo-Verwaltung');
+        const sy = body.querySelector('.pl-sync'); if (sy) sy.onclick = () => act(() => API.post(base + '/billing/sync', {}), 'Geprüft', load);
+      } catch (e) { body.innerHTML = empty(escapeHtml(e.message || 'Laden fehlgeschlagen')); }
+    };
+    bindRefresh(body, load);
+    (async () => {
+      try {
+        const q = new URLSearchParams(location.search);
+        const oid = q.get('order');
+        if (q.get('pay') === 'ok' && /^ord_[A-Za-z0-9_-]{20,40}$/.test(oid || '')) {
+          history.replaceState(null, '', location.pathname + location.hash);
+          const r = await API.post(base + '/pay/orders/' + oid + '/confirm', {}).catch(e => ({ ok: false, error: e.message }));
+          say(r && r.ok ? 'Zahlung bestätigt – dein Plan ist freigeschaltet' : (r && r.error) || 'Zahlung noch nicht bestätigt');
+        } else if (q.get('pay') === 'cancel') { history.replaceState(null, '', location.pathname + location.hash); say('Zahlung abgebrochen'); }
+      } catch (_) {}
+      load();
+    })();
+    return;
+  }
+
+  if (catId === 'custombot') {
+    const el = mk('Dein eigener Bot', 'Mit dem Plan „Custom Bot“ oder „Partner“ läuft Staffora unter deinem eigenen Bot – eigener Name, eigenes Bild, alle Staffora-Systeme. Er wird bei uns gehostet und bedient nur diesen Server. Der Token wird verschlüsselt gespeichert und nie wieder angezeigt.', '<div class="cb-body">' + empty('Lade …') + '</div>', true);
+    const body = el.querySelector('.cb-body');
+    const ST = { online: ['ok', 'Online'], invite: ['warn', 'Online – noch nicht auf dem Server'], starting: ['warn', 'Startet …'], error: ['bad', 'Fehler'], stopped: ['', 'Gestoppt'], no_plan: ['bad', 'Pausiert – kein passender Plan'] };
+    const steps = '<ol class="cb-steps"><li>Im <a href="https://discord.com/developers/applications" target="_blank" rel="noopener">Discord Developer Portal</a> eine neue Application anlegen, Name und Bild setzen.</li>' +
+      '<li>Unter „Bot“ <b>Server Members Intent</b> und <b>Message Content Intent</b> einschalten.</li>' +
+      '<li>„Reset Token“ → Token kopieren und hier einfügen.</li><li>Danach den Bot mit dem Einladungs-Link auf deinen Server holen.</li></ol>';
+    const load = async () => {
+      try {
+        const d = await API.get(base + '/custom-bot');
+        if (!d.allowed) { body.innerHTML = '<div class="bp-lock"><b>Plan nötig.</b> Custom Bot gibt es mit „Custom Bot“ oder „Partner“. Dein Plan: ' + escapeHtml(d.plan) + '.</div><a class="btn btn-primary" href="#" data-nav="premium">Pläne ansehen</a>'; const a = body.querySelector('[data-nav]'); if (a) a.onclick = (e) => { e.preventDefault(); navGo('premium'); }; return; }
+        const b = d.bot;
+        const st = b ? (ST[b.status] || ['', b.status]) : null;
+        body.innerHTML = (b ? '<div class="cb-card"><img alt="" src="' + escapeHtml(b.avatar || '') + '"><div><b>' + escapeHtml(b.botName || 'Bot') + '</b><span class="td-pill ' + st[0] + '">' + escapeHtml(st[1]) + '</span>' +
+            (b.error ? '<p class="cb-err">' + escapeHtml(b.error) + '</p>' : '') + (b.missingIntents && b.missingIntents.length ? '<p class="cb-err">Im Developer Portal fehlt: ' + escapeHtml(b.missingIntents.join(', ')) + '</p>' : '') + '</div></div>' +
+            '<div class="mp-row">' + (b.invite ? '<a class="btn btn-primary" href="' + escapeHtml(b.invite) + '" target="_blank" rel="noopener">Bot einladen</a>' : '') +
+            (b.enabled ? btn('btn-outline cb-stop', 'Stoppen') : btn('btn-outline cb-start', 'Starten')) + btn('btn-danger cb-del', 'Entfernen') + '</div>' +
+            (b.status === 'online' && b.mainBotInGuild ? '<div class="bp-lock" style="margin-top:12px">Der Staffora-Hauptbot ist noch auf deinem Server. Er hält sich raus, solange dein Bot online ist – entfernen ist trotzdem sauberer (keine doppelten Slash-Commands). ' + btn('btn-outline btn-sm cb-leave', 'Staffora-Hauptbot entfernen') + '</div>' : '')
+          : steps) +
+          '<div class="cb-form"><label for="cbTok">' + (b ? 'Token ersetzen' : 'Bot-Token') + '</label><div class="mp-row"><input id="cbTok" type="password" autocomplete="off" spellcheck="false" placeholder="Token aus dem Developer Portal">' + btn('btn-primary cb-save', b ? 'Token ersetzen' : 'Prüfen und starten') + '</div></div>';
+        const tok = body.querySelector('#cbTok');
+        body.querySelector('.cb-save').onclick = () => act(async () => { if (!tok.value.trim()) throw new Error('Token fehlt'); await API.put(base + '/custom-bot', { token: tok.value.trim() }); tok.value = ''; }, 'Gespeichert – der Bot startet', () => setTimeout(load, 2500));
+        const on = (sel, path, msg, confirmTxt) => { const x = body.querySelector(sel); if (x) x.onclick = () => { if (confirmTxt && !window.confirm(confirmTxt)) return; act(() => path === 'DEL' ? API.del(base + '/custom-bot') : API.post(base + '/custom-bot/' + path, {}), msg, load); }; };
+        on('.cb-start', 'start', 'Gestartet'); on('.cb-stop', 'stop', 'Gestoppt');
+        on('.cb-del', 'DEL', 'Entfernt', 'Custom Bot entfernen? Der Token wird gelöscht.');
+        on('.cb-leave', 'leave-main', 'Staffora-Hauptbot hat den Server verlassen', 'Den Staffora-Hauptbot wirklich von diesem Server entfernen? Dein Custom Bot übernimmt alles.');
+      } catch (e) { body.innerHTML = empty(escapeHtml(e.message || 'Laden fehlgeschlagen')); }
+    };
+    bindRefresh(body, load);
+    load();
+    return;
+  }
+
+  if (catId === 'teamdash') {
+    const url = location.origin + '/team/';
+    mk('Team-Dashboard öffnen', 'Schick deinem Team diesen Link. Anmelden geht mit Discord.',
+      '<div class="mp-row"><a class="btn btn-primary" href="/team/" target="_blank" rel="noopener">Team-Dashboard öffnen</a>' + btn('btn-outline td-copy', 'Link kopieren') + '<code class="md-own">' + escapeHtml(url) + '</code></div>');
+    const c = gridHost.querySelector('.td-copy');
+    if (c) c.onclick = () => { try { navigator.clipboard.writeText(url); say('Link kopiert'); } catch (_) { say(url); } };
+    return;
+  }
+
+  if (catId === 'zugriff') {
+    const LV = { admin: 'Vollzugriff', edit: 'Bearbeiten', view: 'Nur ansehen' };
+    const el = mk('Rollen und Personen', 'Wer hier steht, kommt ins Dashboard dieses Servers – auch ohne „Server verwalten“. Vollzugriff = alles inklusive dieser Seite. Bearbeiten/Nur ansehen gelten für die angehakten Bereiche (keine Haken = alle Bereiche). Besitzer, Admins und „Server verwalten“ haben immer Vollzugriff.',
+      '<div class="acc-body">' + empty('Lade …') + '</div>', true);
+    const body = el.querySelector('.acc-body');
+    let data = null, entries = [];
+    const roleOpts = (sel) => '<option value="">— Rolle wählen —</option>' + (state.roles || []).filter(r => r.name !== '@everyone').map(r => '<option value="' + escapeHtml(r.id) + '"' + (String(r.id) === String(sel) ? ' selected' : '') + '>@' + escapeHtml(r.name) + '</option>').join('');
+    const render = () => {
+      body.innerHTML = '<div class="acc-list">' + (entries.length ? entries.map((e, i) => {
+        const target = e.type === 'role'
+          ? '<select class="acc-target" data-i="' + i + '" aria-label="Rolle">' + roleOpts(e.targetId) + '</select>'
+          : '<span class="acc-user">' + escapeHtml(e.name || e.targetId) + '</span>';
+        const areas = (data.areas || []).map(a => '<label class="acc-area"><input type="checkbox" data-i="' + i + '" data-a="' + escapeHtml(a.id) + '"' + ((e.areas || []).includes(a.id) ? ' checked' : '') + (e.level === 'admin' ? ' disabled' : '') + '> ' + escapeHtml(a.label) + '</label>').join('');
+        return '<div class="acc-row"><div class="acc-top"><span class="acc-kind">' + (e.type === 'role' ? 'Rolle' : 'Person') + '</span>' + target +
+          '<select class="acc-level" data-i="' + i + '" aria-label="Stufe">' + Object.entries(LV).map(([v, t]) => '<option value="' + v + '"' + (e.level === v ? ' selected' : '') + '>' + t + '</option>').join('') + '</select>' +
+          btn('btn-outline acc-del', 'Entfernen', 'data-i="' + i + '"') + '</div>' +
+          '<div class="acc-areas"' + (e.level === 'admin' ? ' hidden' : '') + '>' + areas + '</div></div>';
+      }).join('') : empty('Noch niemand eingetragen. Füge eine Rolle oder Person hinzu.')) + '</div>' +
+        '<div class="mp-row acc-add">' + btn('btn-outline acc-add-role', '+ Rolle') + '</div>' +
+        row('Person hinzufügen', '<div class="mp-row">' + input('mp-q', 'Name oder ID') + btn('mp-go', 'Suchen') + '<select class="mp-sel"><option value="">— zuerst suchen —</option></select>' + btn('btn-outline acc-add-user', '+ Person') + '</div>') +
+        '<div class="mp-row">' + btn('btn-primary acc-save', 'Zugriff speichern') + '</div>';
+      body.querySelectorAll('.acc-target').forEach(s2 => { s2.onchange = () => { entries[s2.dataset.i].targetId = s2.value; }; });
+      body.querySelectorAll('.acc-level').forEach(s2 => { s2.onchange = () => { entries[s2.dataset.i].level = s2.value; render(); }; });
+      body.querySelectorAll('.acc-areas input').forEach(c2 => { c2.onchange = () => { const e = entries[c2.dataset.i]; e.areas = c2.checked ? [...new Set((e.areas || []).concat(c2.dataset.a))] : (e.areas || []).filter(x => x !== c2.dataset.a); }; });
+      body.querySelectorAll('.acc-del').forEach(b2 => { b2.onclick = () => { entries.splice(Number(b2.dataset.i), 1); render(); }; });
+      body.querySelector('.acc-add-role').onclick = () => { entries.push({ type: 'role', targetId: '', level: 'view', areas: [] }); render(); };
+      const getUser = wirePicker(body);
+      body.querySelector('.acc-add-user').onclick = () => {
+        const id = getUser(); if (!id) { say('Zuerst eine Person suchen und auswählen'); return; }
+        const sel = body.querySelector('.mp-sel'); const name = sel && sel.selectedOptions[0] ? sel.selectedOptions[0].textContent : id;
+        if (entries.some(e => e.type === 'user' && e.targetId === id)) { say('Diese Person steht schon drin'); return; }
+        entries.push({ type: 'user', targetId: id, name, level: 'view', areas: [] }); render();
+      };
+      body.querySelector('.acc-save').onclick = () => act(async () => {
+        if (entries.some(e => !e.targetId)) throw new Error('Bei jeder Rolle eine Rolle auswählen');
+        const r = await API.put(base + '/access', { entries }); entries = (r.entries || []).map(e => Object.assign({}, e, { name: (entries.find(x => x.targetId === e.targetId) || {}).name }));
+        render();
+      }, 'Zugriff gespeichert');
+    };
+    const load = async () => {
+      try { data = await API.get(base + '/access'); entries = (data.entries || []).map(e => Object.assign({}, e)); render(); }
+      catch (e) { body.innerHTML = empty(escapeHtml(e.message || 'Laden fehlgeschlagen')); }
+    };
+    bindRefresh(body, load);
+    load();
+    return;
+  }
+
+  if (catId === 'botprofil') {
+    const el = mk('Bot-Profil auf diesem Server', 'Premium: Name, Profilbild, Banner und Bio des Bots gelten nur auf diesem Server – auf anderen Servern bleibt Staffora unverändert. Der Online-Status („Spielt …“) ist bei Discord für alle Server gleich und lässt sich nicht pro Server ändern.',
+      '<div class="bp-body">' + empty('Lade …') + '</div>', true);
+    const body = el.querySelector('.bp-body');
+    const readFile = (f) => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => no(new Error('Datei konnte nicht gelesen werden.')); r.readAsDataURL(f); });
+    let pending = {};
+    const render = (d) => {
+      const p = d.profile || {}, prem = d.premium || {};
+      const lock = !prem.active;
+      const av = pending.avatar !== undefined ? pending.avatar : (p.avatarUrl || p.defaultAvatarUrl);
+      const bn = pending.banner !== undefined ? pending.banner : p.bannerUrl;
+      body.innerHTML = (lock ? '<div class="bp-lock"><b>Premium nötig.</b> Dieser Server hat kein Premium. Mit Premium kannst du hier Name, Profilbild, Banner und Bio des Bots nur für deinen Server ändern.</div>' : '<div class="bp-ok">Premium aktiv' + (prem.source === 'owner' ? ' (über den Server-Besitzer)' : prem.source === 'user' ? ' (über dein Konto)' : '') + '</div>') +
+        '<div class="bp-card' + (lock ? ' is-locked' : '') + '">' +
+          '<div class="bp-banner">' + (bn ? '<img alt="" src="' + escapeHtml(bn) + '">' : '') + '</div>' +
+          '<div class="bp-avatar">' + (av ? '<img alt="" src="' + escapeHtml(av) + '">' : '') + '</div>' +
+          '<div class="bp-name">' + escapeHtml((pending.nick !== undefined ? pending.nick : p.nick) || p.defaultName || 'Staffora') + '</div>' +
+          '<div class="bp-bio">' + escapeHtml((pending.bio !== undefined ? pending.bio : p.bio) || '') + '</div>' +
+        '</div>' +
+        '<div class="bp-form">' +
+          row('Name auf diesem Server', input('bp-nick', escapeHtml(p.defaultName || 'Staffora'), 'maxlength="32" value="' + escapeHtml(pending.nick !== undefined ? pending.nick : (p.nick || '')) + '"' + (lock ? ' disabled' : ''))) +
+          row('Bio (max. 190 Zeichen)', '<textarea class="bp-bio-in" maxlength="190" rows="3"' + (lock ? ' disabled' : '') + '>' + escapeHtml(pending.bio !== undefined ? pending.bio : (p.bio || '')) + '</textarea>') +
+          '<div class="mp-row"><label class="btn btn-outline md-pick' + (lock ? ' is-disabled' : '') + '">Profilbild wählen<input type="file" hidden accept="image/png,image/jpeg,image/webp,image/gif" class="bp-av"' + (lock ? ' disabled' : '') + '></label>' +
+          '<label class="btn btn-outline md-pick' + (lock ? ' is-disabled' : '') + '">Banner wählen<input type="file" hidden accept="image/png,image/jpeg,image/webp,image/gif" class="bp-bn"' + (lock ? ' disabled' : '') + '></label>' +
+          btn('btn-outline bp-av-x', 'Profilbild zurück', lock ? 'disabled' : '') + btn('btn-outline bp-bn-x', 'Banner entfernen', lock ? 'disabled' : '') + '</div>' +
+          '<div class="mp-row">' + btn('btn-primary bp-save', 'Profil übernehmen', lock ? 'disabled' : '') + btn('btn-outline bp-reset', 'Alles zurücksetzen') + '<span class="md-st bp-st" role="status"></span></div>' +
+          '<p class="bp-note">GIFs werden zu animierten Bildern. Discord erlaubt nur wenige Profil-Änderungen kurz hintereinander.</p>' +
+        '</div>';
+      const nick = body.querySelector('.bp-nick'), bio = body.querySelector('.bp-bio-in');
+      if (nick) nick.oninput = () => { pending.nick = nick.value; body.querySelector('.bp-name').textContent = nick.value || p.defaultName || 'Staffora'; };
+      if (bio) bio.oninput = () => { pending.bio = bio.value; body.querySelector('.bp-bio').textContent = bio.value; };
+      const pick = (sel, key) => { const i = body.querySelector(sel); if (i) i.onchange = async () => { const f = i.files && i.files[0]; if (!f) return; if (f.size > 10 * 1048576) { say('Höchstens 10 MB'); return; } pending[key] = await readFile(f); render(d); }; };
+      pick('.bp-av', 'avatar'); pick('.bp-bn', 'banner');
+      body.querySelector('.bp-av-x').onclick = () => { pending.avatar = null; render(d); };
+      body.querySelector('.bp-bn-x').onclick = () => { pending.banner = null; render(d); };
+      body.querySelector('.bp-save').onclick = () => act(async () => {
+        const st = body.querySelector('.bp-st'); st.textContent = 'Wird übernommen …';
+        const r = await API.put(base + '/bot-profile', pending);
+        pending = {}; render({ ...d, profile: r.profile });
+      }, 'Bot-Profil übernommen');
+      body.querySelector('.bp-reset').onclick = () => act(async () => { const r = await API.post(base + '/bot-profile/reset', {}); pending = {}; render({ ...d, profile: r.profile }); }, 'Zurückgesetzt');
+    };
+    const load = async () => {
+      try { pending = {}; render(await API.get(base + '/bot-profile')); }
+      catch (e) { body.innerHTML = empty(escapeHtml(e.message || 'Laden fehlgeschlagen')); }
+    };
+    bindRefresh(body, load);
+    load();
+    return;
+  }
+
+  if (catId === 'serverstats') {
+    const el = mk('Zähler', 'Schalte die Zähler ein, die du sehen willst. Name leer = „Emoji • Zahl Name“. Eigener Name mit %count% (Zahl) und %emoji%. Danach „Kanäle erstellen/aktualisieren“ – ausgeschaltete Zähler werden dabei gelöscht.',
+      '<div class="ss-body">' + empty('Lade …') + '</div>', true);
+    const body = el.querySelector('.ss-body');
+    const catOpts = (sel) => '<option value="">— Kategorie wählen —</option>' + (state.categories || []).map(c => '<option value="' + escapeHtml(c.id) + '"' + (String(c.id) === String(sel) ? ' selected' : '') + '>' + escapeHtml(c.name || c.id) + '</option>').join('');
+    const collect = () => {
+      const counters = {};
+      body.querySelectorAll('.ss-row').forEach(r => {
+        counters[r.dataset.k] = { enabled: r.querySelector('.ss-on').checked, emoji: r.querySelector('.ss-emoji').value.trim(), name: r.querySelector('.ss-name').value.trim() };
+      });
+      return { categoryId: body.querySelector('.ss-cat').value || null, counters };
+    };
+    const load = async () => {
+      try {
+        const r = await API.get(base + '/stat-channels');
+        const cfg = (r && r.config) || { counters: {} };
+        body.innerHTML = row('Kategorie', '<select class="ss-cat">' + catOpts(cfg.categoryId) + '</select>') +
+          (r.counters || []).map(c => {
+            const v = cfg.counters[c.key] || {};
+            const live = r.channels && r.channels[c.key] ? ' · <span class="live-empty">läuft</span>' : '';
+            return '<div class="setting-row ss-row" data-k="' + escapeHtml(c.key) + '"><span><label><input type="checkbox" class="ss-on"' + (v.enabled ? ' checked' : '') + '> ' + escapeHtml(c.label) + '</label>' + live + '</span>' +
+              '<span class="mp-row">' + input('ss-emoji', escapeHtml(c.emoji), 'maxlength="16" value="' + escapeHtml(v.emoji || '') + '" style="max-width:5rem" aria-label="Emoji"') +
+              input('ss-name', escapeHtml(c.preview || ''), 'maxlength="100" value="' + escapeHtml(v.name || '') + '" aria-label="Name"') + '</span></div>';
+          }).join('') +
+          '<div class="mp-row">' + btn('btn-outline ss-save', 'Speichern') + btn('btn-primary ss-sync', 'Kanäle erstellen/aktualisieren') + '</div>';
+        body.querySelector('.ss-save').onclick = () => act(() => API.put(base + '/stat-channels', collect()), 'Gespeichert');
+        body.querySelector('.ss-sync').onclick = () => act(async () => {
+          await API.put(base + '/stat-channels', collect());
+          const s = await API.post(base + '/stat-channels/sync', {});
+          if (s && s.ok === false) throw new Error(s.error || 'Fehlgeschlagen');
+        }, 'Kanäle aktualisiert', load);
+      } catch (e) { body.innerHTML = empty(escapeHtml(e.message || 'Laden fehlgeschlagen')); }
+    };
+    bindRefresh(body, load);
+    load();
+    return;
+  }
+
+  if (catId === 'security' || catId === 'automod') {
+    if (window.StafforaProtection) window.StafforaProtection.mount({ scope: catId, gridHost, mk, say, API, base, esc: escapeHtml, state, setExtraDirty, LOC });
+    return;
+  }
+
+  if (catId === 'factions') {
+    if (window.StafforaFactions) window.StafforaFactions.mount({ gridHost, mk, row, input, btn, empty, listRow, say, API, base, esc: escapeHtml, state, channelOptions, wirePicker, left, LOC });
+  }
 
   if (catId === 'houses') {
     const STATUS = [['frei','Frei'],['reserviert','Reserviert'],['gemietet','Gemietet'],['verkauft','Verkauft']];
@@ -2816,6 +3689,54 @@ function wireLive(catId){
     load();
   }
 
+  if (catId === 'logview') {
+    const MOD_NAMES = { moderation: 'Moderation', tickets: 'Tickets', team: 'Team', security: 'Security', applications: 'Bewerbungen', autoMod: 'AutoMod', system: 'System', warteraum: 'Warteraum', admincall: 'Admin Call', ausweis: 'Ausweis', factions: 'Fraktionen', xp: 'XP', duty: 'Duty', abmelden: 'Abmeldung' };
+    const modName = (m) => MOD_NAMES[m] || String(m || 'system');
+    const lv = state._logview = state._logview || { tab: 'all', q: '' };
+    const box = mk('Log-Verlauf', 'Alle protokollierten Aktionen dieses Servers, neueste zuerst. Der Reiter „Fehler“ zeigt Fehler, die der Bot für diesen Server abgefangen hat.',
+      '<div class="lv-bar"><div class="seg lv-tabs" role="group" aria-label="Filter"></div><input class="lv-q" type="search" placeholder="Suchen" value="' + escapeHtml(lv.q) + '" aria-label="Suchen"></div><div class="live-list lv-list">' + empty('Lade …') + '</div>', true);
+    const tabs = box.querySelector('.lv-tabs'), list = box.querySelector('.lv-list'), q = box.querySelector('.lv-q');
+    const when = (t) => { const d = new Date(t); return d.toLocaleDateString(LOC(), { day: '2-digit', month: '2-digit' }) + ' ' + d.toLocaleTimeString(LOC(), { hour: '2-digit', minute: '2-digit' }); };
+    const who = (names, id) => id ? escapeHtml((names && names[id]) || ('ID ' + id)) : '';
+    let meta = { modules: [], errorCount: 0 };
+    const drawTabs = () => {
+      const t = [['all', 'Alle']].concat(meta.modules.slice(0, 6).map(m => [m.module, modName(m.module)])).concat([['errors', 'Fehler' + (meta.errorCount ? ' (' + meta.errorCount + ')' : '')]]);
+      tabs.innerHTML = t.map(([id, label]) => '<button type="button" class="seg-btn' + (lv.tab === id ? ' on' : '') + '" data-tab="' + escapeHtml(id) + '" aria-pressed="' + (lv.tab === id) + '">' + escapeHtml(label) + '</button>').join('');
+      tabs.querySelectorAll('.seg-btn').forEach(b => { b.onclick = () => { lv.tab = b.dataset.tab; load(); }; });
+    };
+    const load = async () => {
+      const qs = '?limit=100' + (lv.q ? '&q=' + encodeURIComponent(lv.q) : '');
+      try {
+        if (lv.tab === 'errors') {
+          const r = await API.get(base + '/logs/errors' + qs);
+          const it = (r && r.errors) || [];
+          meta.errorCount = (r && r.total) || 0;
+          list.innerHTML = (it.length ? it.map(e => listRow(
+            '<span class="chip" data-tone="' + (e.level === 'warn' ? 'warn' : 'bad') + '">' + (e.level === 'warn' ? 'Warnung' : 'Fehler') + '</span> <b>' + escapeHtml(e.source) + '</b>' + (e.count > 1 ? ' <span class="lv-n">×' + e.count + '</span>' : '') + '<br>' + escapeHtml(e.message) + '<br><small class="lv-time">' + when(e.last_at || e.created_at) + '</small>', '')).join('')
+            : empty(lv.q ? 'Keine Treffer.' : 'Keine Fehler protokolliert.')) +
+            (it.length && !lv.q ? '<div class="action-row">' + btn('lv-clear', 'Fehler leeren') + '</div>' : '');
+          const c = list.querySelector('.lv-clear');
+          if (c) c.onclick = () => act(() => API.del(base + '/logs/errors'), 'Fehler geleert', load);
+        } else {
+          const r = await API.get(base + '/logs' + qs + (lv.tab !== 'all' ? '&module=' + encodeURIComponent(lv.tab) : ''));
+          const it = (r && r.logs) || [];
+          meta = { modules: (r && r.modules) || [], errorCount: (r && r.errorCount) || 0 };
+          list.innerHTML = it.length ? it.map(l => listRow(
+            '<b>' + escapeHtml(modName(l.module)) + '</b> · ' + escapeHtml(String(l.action || '').replace(/_/g, ' ')) +
+            (l.actor_id ? ' · von ' + who(r.names, l.actor_id) : '') + (l.target_id ? ' · für ' + who(r.names, l.target_id) : '') +
+            (l.reason ? '<br>' + escapeHtml(String(l.reason).slice(0, 300)) : '') + '<br><small class="lv-time">' + when(l.created_at) + '</small>', '')).join('')
+            : empty(lv.q || lv.tab !== 'all' ? 'Keine Treffer.' : 'Noch keine Einträge.');
+        }
+        drawTabs();
+      } catch (e) { list.innerHTML = empty(escapeHtml(e.message)); }
+    };
+    let timer = null;
+    q.oninput = () => { clearTimeout(timer); timer = setTimeout(() => { lv.q = q.value.trim(); load(); }, 300); };
+    bindRefresh(list, load);
+    drawTabs();
+    load();
+  }
+
   if (catId === 'giveaway') {
     const f = mk('Giveaway starten', '',
       row('Preis', input('gw-prize', 'z. B. Nitro')) + row('Gewinner', input('gw-win', '1', 'type="number" min="1" max="20" value="1"')) +
@@ -2891,78 +3812,369 @@ function paintStatus(){
 }
 
 /* ---------- Übersicht (Startseite) ---------- */
+/* ---------- Startseite, Statistiken, Staffora Team: nur echte Daten, bei Fehlern ein klarer Leerzustand ---------- */
+const fmtNum = (n) => Number(n).toLocaleString(LOC());
+const REDUCED = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+const ACTION_LABEL = {
+  ticket_open: 'Ticket geöffnet', ticket_close: 'Ticket geschlossen', ticket_claim: 'Ticket übernommen',
+  warn: 'Verwarnung', create_warn: 'Verwarnung', kick: 'Kick', create_kick: 'Kick', ban: 'Bann', create_ban: 'Bann',
+  unban: 'Entbannung', softban: 'Softban', timeout: 'Timeout', uprank: 'Uprank', downrank: 'Downrank', suspend: 'Suspendierung',
+  admin_call: 'Admin Call', module_toggle: 'Modul geändert', settings_update: 'Einstellungen geändert'
+};
+const MODULE_LABEL = {
+  tickets: 'Tickets', moderation: 'Moderation', team: 'Team', warteraum: 'Warteraum', admincall: 'Admin Call', feedback: 'Feedback',
+  security: 'Security', xp: 'XP', system: 'System', dashboard: 'Dashboard', bewerbungen: 'Bewerbungen', staffPortal: 'Staffora Team'
+};
+function actionLabel(a){ const s = String(a || ''); return ACTION_LABEL[s] || (s ? s.replace(/_/g, ' ').replace(/^\w/, (c) => c.toUpperCase()) : 'Aktion'); }
+function moduleLabel(m){ const s = String(m || ''); return MODULE_LABEL[s] || (s ? s.replace(/^\w/, (c) => c.toUpperCase()) : 'System'); }
+function timeAgo(ts){
+  const d = Date.now() - Number(ts || 0);
+  if (!ts || d < 0) return '';
+  const min = Math.floor(d / 60000);
+  if (min < 1) return 'gerade eben';
+  if (min < 60) return 'vor ' + min + ' Min.';
+  const h = Math.floor(min / 60);
+  if (h < 24) return 'vor ' + h + ' Std.';
+  const days = Math.floor(h / 24);
+  if (days < 8) return 'vor ' + days + (days === 1 ? ' Tag' : ' Tagen');
+  return new Date(ts).toLocaleDateString(LOC());
+}
+function fmtDate(ts){ return ts ? new Date(ts).toLocaleString(LOC(), { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—'; }
+function dayShort(key, many){
+  const d = new Date(key + 'T12:00:00');
+  return many ? String(d.getDate()) : d.toLocaleDateString(LOC(), { weekday: 'short' }).replace('.', '');
+}
+function shortId(id){ const s = String(id || ''); return s.length > 6 ? '…' + s.slice(-4) : s; }
+
+/** Zahl von 0 bis zum Wert zählen lassen (nicht bei „Bewegung reduzieren“) */
+function countTo(el, to){
+  if (!el) return;
+  const target = Number(to);
+  if (!Number.isFinite(target)) { el.textContent = '—'; return; }
+  if (REDUCED || target < 2) { el.textContent = fmtNum(target); return; }
+  const t0 = performance.now(), dur = 650;
+  const step = (t) => {
+    const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+    el.textContent = fmtNum(Math.round(target * e));
+    if (p < 1 && el.isConnected) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+function paintCounts(root){ (root || document).querySelectorAll('[data-count]').forEach((el) => { countTo(el, el.getAttribute('data-count')); }); }
+
+/** Balkendiagramm aus echten Tageswerten. keys: [{key, cls, label}] */
+function barChart(series, keys, ariaLabel){
+  if (!series || !series.length) return '';
+  const max = Math.max(1, ...series.map((s) => Math.max(...keys.map((k) => s[k.key] || 0))));
+  const many = series.length > 10;
+  const cols = series.map((s, i) => {
+    const bars = keys.map((k) => { const v = s[k.key] || 0; return '<i class="bar ' + k.cls + (v ? '' : ' is-zero') + '" style="--h:' + Math.round(v / max * 100) + '%;--i:' + i + '" title="' + escapeHtml(k.label + ': ' + v) + '"></i>'; }).join('');
+    return '<div class="bar-col" title="' + escapeHtml(new Date(s.day + 'T12:00:00').toLocaleDateString(LOC())) + '">' + '<div class="bar-stack">' + bars + '</div><span>' + escapeHtml(dayShort(s.day, many)) + '</span></div>';
+  }).join('');
+  return '<div class="bar-chart" role="img" aria-label="' + escapeHtml(ariaLabel || 'Diagramm') + '" style="--n:' + series.length + '"><span class="bar-max">' + max + '</span>' + cols + '</div>';
+}
+function legend(keys){ return '<div class="legend">' + keys.map((k) => '<span><i class="dot ' + k.cls + '"></i>' + escapeHtml(k.label) + '</span>').join('') + '</div>'; }
+function emptyNote(text){ return '<p class="empty-note">' + escapeHtml(text) + '</p>'; }
+function donut(pct, label){
+  const p = Math.max(0, Math.min(100, pct));
+  return '<div class="donut" role="img" aria-label="' + escapeHtml(label) + '"><svg viewBox="0 0 36 36" aria-hidden="true"><circle class="donut-bg" cx="18" cy="18" r="15.9155"/><circle class="donut-fg" cx="18" cy="18" r="15.9155" stroke-dasharray="' + p.toFixed(1) + ' ' + (100 - p).toFixed(1) + '"/></svg><b>' + Math.round(p) + '%</b></div>';
+}
+
 function wireHome(catId){
+  if (catId === 'stats') return wireStats();
+  if (catId === 'staffteam') return wireStaffTeam();
   if (catId !== 'home') return;
   const panel = $('settingsPanel'); if (!panel) return;
   const grid = panel.querySelector('.settings-grid'); if (!grid) return;
-  grid.innerHTML = '<div class="home-status" id="homeStatus" data-state="ok"></div>' +
-    '<div class="home-grid" id="homeTiles"></div>' +
-    '<article class="settings-card glass home-wide" id="homeModules"></article>' +
-    '<article class="settings-card glass" id="homeNotes"></article>' +
-    '<article class="settings-card glass" id="homeQuick"></article>';
+  grid.innerHTML =
+    '<section class="hero-card" id="homeHero"></section>' +
+    '<div class="stat-grid" id="homeTiles"></div>' +
+    '<div class="home-cols">' +
+      '<article class="settings-card glass" id="homeTickets"></article>' +
+      '<article class="settings-card glass" id="homeServer"></article>' +
+    '</div>' +
+    '<div class="home-cols home-cols-b">' +
+      '<article class="settings-card glass" id="homeActivity"></article>' +
+      '<article class="settings-card glass" id="homeTools"></article>' +
+    '</div>' +
+    '<h2 class="section-title">Module</h2><div class="home-cats" id="homeCats"></div>';
   paintHome();
+  loadHomeData(false);
 }
+
+async function loadHomeData(force){
+  if (!state.guildId || !API) { paintHome(); return; }
+  const gid = state.guildId, cur = state._home;
+  if (!force && cur && cur.guildId === gid && !cur.loading && Date.now() - cur.at < 45000) { paintHome(); return; }
+  state._home = { guildId: gid, at: Date.now(), loading: true, stats: null, overview: null };
+  paintHome();
+  const [st, ov] = await Promise.allSettled([
+    API.get('/api/guilds/' + gid + '/stats'),
+    API.get('/api/guilds/' + gid + '/overview?days=7&limit=8')
+  ]);
+  if (!state._home || state._home.guildId !== gid) return;
+  state._home.loading = false; state._home.at = Date.now();
+  state._home.stats = st.status === 'fulfilled' && st.value && !st.value.error ? st.value : null;
+  state._home.overview = ov.status === 'fulfilled' && ov.value && !ov.value.error ? ov.value : null;
+  if (state.currentCat === 'home') paintHome();
+}
+
 function paintHome(){
-  const tiles = $('homeTiles'); if (!tiles) return;
+  const hero = $('homeHero'); if (!hero) return;
   const h = state._health, issues = statusIssues();
   const g = (state.guilds || []).find(x => String(x.id) === String(state.guildId));
+  const d = state._home && state._home.guildId === state.guildId ? state._home : null;
+  const stats = d && d.stats, ov = d && d.overview, loading = !!(d && d.loading);
+  const u = state.user || {};
+  const uname = u.global_name || u.username || (state.me && state.me.username) || '';
   const mods = Object.entries(CAT_MODULE).filter(([id]) => C.some(c => c[0] === id));
   const seen = new Set(), list = [];
   mods.forEach(([id, key]) => { if (seen.has(key)) return; seen.add(key); list.push([id, key]); });
   const on = list.filter(([, key]) => (state.modules || {})[key] !== false).length;
-  const groups = (((state.settings || {}).rankConfig || {}).groups || []).length;
-  const hsEl = $('homeStatus');
-  if (hsEl) {
-    const down = !h || h.bot === false;
-    const mode = down ? 'bad' : issues.length ? 'warn' : 'ok';
-    const ico = {
-      ok: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
-      warn: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v5M12 17h.01"/></svg>',
-      bad: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>'
-    }[mode];
-    const title = mode === 'ok' ? (state._sys ? 'Alles erledigt' : 'Bot online') : mode === 'warn' ? (issues.length === 1 ? '1 Hinweis offen' : issues.length + ' Hinweise offen') : (!h ? 'Bot nicht erreichbar' : 'Bot offline');
-    const sub = mode === 'ok' ? (state._sys ? 'Der Bot ist online und die Systemprüfung meldet nichts.' : 'Wähle einen Server, um die Systemprüfung zu sehen.')
-      : mode === 'warn' ? statusIssues().map(x => x.text).slice(0, 1).join('') + (issues.length > 1 ? ' (und ' + (issues.length - 1) + ' weitere)' : '')
-      : (state._statusErr || 'Die API antwortet, aber der Bot ist nicht verbunden.');
-    if (hsEl.dataset.state !== mode || !hsEl.firstChild) {
-      hsEl.dataset.state = mode;
-      hsEl.innerHTML = '<span class="hs-ico">' + ico + '</span><div class="hs-text"><b></b><p></p></div><button type="button" class="btn" id="homeRecheck">' + ICON.refresh + '<span> Erneut prüfen</span></button>';
-      const rc = $('homeRecheck');
-      if (rc) rc.onclick = async () => { rc.classList.add('is-spinning'); try { await refreshStatus(); } finally { const x = $('homeRecheck'); if (x) x.classList.remove('is-spinning'); } };
-    }
-    hsEl.querySelector('b').textContent = title;
-    hsEl.querySelector('p').textContent = sub;
-  }
-  const tile = (label, value, sub, st) => '<div class="home-tile glass" data-state="' + (st || '') + '"><div class="ht-label">' + escapeHtml(label) + '</div><div class="ht-value">' + escapeHtml(String(value)) + '</div><div class="ht-sub">' + escapeHtml(sub) + '</div></div>';
-  tiles.innerHTML =
-    tile('Bot', !h ? 'Offline' : h.bot === false ? 'Offline' : 'Online', h ? (h.guilds || 0) + ' Server verbunden' : 'Keine Antwort', !h || h.bot === false ? 'bad' : 'ok') +
-    tile('Server', g ? (g.name || 'Server') : '—', g && g.memberCount != null ? formatMembers(g.memberCount) : (state.guildId ? 'Geladen' : 'Noch nicht gewählt'), '') +
-    tile('Module aktiv', on + ' von ' + list.length, 'Unter „Module“ ein- und ausschalten', '') +
-    tile('Hinweise', issues.length, issues.length ? 'Siehe unten' : 'Nichts zu tun', issues.length ? 'warn' : 'ok');
 
-  const modEl = $('homeModules');
-  if (modEl) {
-    modEl.innerHTML = '<div class="card-head"><div><h3>Module</h3><p>Ein Klick öffnet die Einstellungen des Moduls.</p></div></div><div class="card-body"><div class="mod-grid">' +
-      list.map(([id, key]) => { const c = C.find(x => x[0] === id); const isOn = (state.modules || {})[key] !== false; return '<button type="button" class="mod-chip' + (isOn ? '' : ' off') + '" data-go="' + id + '" title="' + (isOn ? 'Aktiv' : 'Ausgeschaltet') + '"><span>' + escapeHtml(c[1]) + '</span></button>'; }).join('') + '</div></div>';
+  // Willkommen + Server + Bot-Status
+  const down = !h || h.bot === false;
+  const mode = down ? 'bad' : issues.length ? 'warn' : 'ok';
+  const title = mode === 'ok' ? 'Alles in Ordnung' : mode === 'warn' ? (issues.length === 1 ? '1 Hinweis offen' : issues.length + ' Hinweise offen') : (!h ? 'Bot nicht erreichbar' : 'Bot offline');
+  const sub = mode === 'warn' ? issues.map(x => x.text).slice(0, 1).join('') + (issues.length > 1 ? ' (und ' + (issues.length - 1) + ' weitere)' : '') : mode === 'bad' ? (state._statusErr || '') : (state._sys ? 'Rechte und Kanäle sind geprüft.' : 'Der Bot ist online.');
+  const icon = consentImg((g && g.icon) || (stats && stats.icon) || '');
+  const sname = (g && g.name) || (stats && stats.name) || 'Dein Server';
+  hero.innerHTML =
+    '<div class="hero-id"><span class="server-icon server-icon-lg">' + (icon ? '<img src="' + escapeHtml(icon) + '" alt="">' : escapeHtml(sname.charAt(0).toUpperCase())) + '</span>' +
+    '<div class="hero-text"><h2>' + (uname ? 'Willkommen, ' + escapeHtml(uname) : 'Willkommen') + '</h2><p>' + escapeHtml(sname) + (stats && stats.createdAt ? ' · gegründet ' + new Date(stats.createdAt).toLocaleDateString(LOC(), { month: 'long', year: 'numeric' }) : '') + '</p></div></div>' +
+    '<div class="hero-status" data-state="' + mode + '"><span class="hs-dot"></span><div><b>' + escapeHtml(title) + '</b>' + (sub ? '<small>' + escapeHtml(sub) + '</small>' : '') + '</div>' +
+    '<button type="button" class="icon-btn" id="homeRecheck" title="Erneut prüfen" aria-label="Erneut prüfen">' + ICON.refresh + '</button></div>';
+  const rc = $('homeRecheck');
+  if (rc) rc.onclick = async () => { rc.classList.add('is-spinning'); try { await Promise.all([refreshStatus(), loadHomeData(true)]); } finally { const x = $('homeRecheck'); if (x) x.classList.remove('is-spinning'); } };
+
+  // Kennzahlen
+  const val = (v) => (v == null ? '—' : '<span data-count="' + v + '">' + fmtNum(v) + '</span>');
+  const stat = (label, value, subText, st, dataState) =>
+    '<div class="stat-card glass' + (loading && value == null ? ' is-loading' : '') + '" data-state="' + (dataState || '') + '"><span class="sc-label">' + escapeHtml(label) + '</span><span class="sc-value">' + value + '</span><span class="sc-sub">' + escapeHtml(subText || '') + '</span></div>';
+  const tiles = $('homeTiles');
+  if (tiles) {
+    const sig = JSON.stringify([stats && stats.members, stats && stats.channels, ov && ov.tickets, on, list.length, issues.length, loading]);
+    if (tiles.dataset.sig !== sig) {
+      tiles.dataset.sig = sig;
+      tiles.innerHTML =
+        stat('Mitglieder', val(stats ? stats.members : null), stats ? fmtNum(stats.humans) + ' Menschen · ' + fmtNum(stats.bots) + ' Bots' : (loading ? 'Lädt …' : 'Nicht verfügbar')) +
+        stat('Kanäle', val(stats ? stats.channels : null), stats ? fmtNum(stats.textChannels) + ' Text · ' + fmtNum(stats.voiceChannels) + ' Sprache' : (loading ? 'Lädt …' : 'Nicht verfügbar')) +
+        stat('Offene Tickets', val(ov ? ov.tickets.open : null), ov ? fmtNum(ov.tickets.opened) + ' neu · ' + fmtNum(ov.tickets.closed) + ' geschlossen (7 Tage)' : (loading ? 'Lädt …' : 'Nicht verfügbar')) +
+        stat('Module aktiv', '<span data-count="' + on + '">' + on + '</span><small> / ' + list.length + '</small>', issues.length ? issues.length + (issues.length === 1 ? ' Hinweis' : ' Hinweise') : 'Keine Hinweise', null, issues.length ? 'warn' : '');
+      paintCounts(tiles);
+    }
   }
-  const notes = $('homeNotes');
-  if (notes) {
-    notes.innerHTML = '<div class="card-head"><div><h3>Hinweise</h3><p>Ergebnis der Systemprüfung von Bot und Server.</p></div></div><div class="card-body">' +
-      (issues.length ? '<ul class="status-list">' + issues.map(x => '<li class="bad">' + escapeHtml(x.text) + '</li>').join('') + '</ul>' : '<span class="live-empty">' + (h ? 'Keine Hinweise. Alles läuft.' : 'Der Bot ist gerade nicht erreichbar.') + '</span>') + '</div>';
+
+  // Tickets der letzten 7 Tage
+  const tk = $('homeTickets');
+  if (tk) {
+    const keys = [{ key: 'opened', cls: 'a', label: 'Geöffnet' }, { key: 'closed', cls: 'b', label: 'Geschlossen' }];
+    const sig = JSON.stringify([ov && ov.series, loading]);
+    if (tk.dataset.sig !== sig) {
+      tk.dataset.sig = sig;
+      const any = ov && ov.series.some(s => s.opened || s.closed);
+      tk.innerHTML = '<div class="card-head"><div><h3>Tickets der letzten 7 Tage</h3></div>' + (ov ? legend(keys) : '') + '</div><div class="card-body">' +
+        (ov ? (any ? barChart(ov.series, keys, 'Geöffnete und geschlossene Tickets pro Tag, letzte 7 Tage') : barChart(ov.series, keys, 'Keine Tickets in den letzten 7 Tagen') + emptyNote('Keine Tickets in den letzten 7 Tagen.'))
+          : emptyNote(loading ? 'Lädt …' : 'Die Ticket-Zahlen sind gerade nicht verfügbar.')) + '</div>';
+    }
   }
-  const quick = $('homeQuick');
-  if (quick) {
-    quick.innerHTML = '<div class="card-head"><div><h3>Schnellzugriff</h3><p>Häufige Aufgaben auf einen Blick.</p></div></div><div class="card-body"><div class="quick-actions">' +
-      '<button type="button" class="btn btn-primary" data-go="ranglaufbahn">Ranglaufbahn' + (groups ? ' (' + groups + ' Gruppen)' : ' einrichten') + '</button>' +
-      '<button type="button" class="btn" data-go="tickets">Tickets</button>' +
-      '<button type="button" class="btn" data-go="warteraum">Warteraum</button>' +
-      '<button type="button" class="btn" data-go="houses">Häuser</button>' +
-      '<button type="button" class="btn" id="homeDiscord">' + ICON.refresh + '<span> Kanäle und Rollen laden</span></button>' +
-      '</div></div>';
-    const d = $('homeDiscord'); if (d) d.onclick = () => refreshDiscordData();
+
+  // Server-Infos mit Mitglieder-Verteilung
+  const sv = $('homeServer');
+  if (sv) {
+    const sig = JSON.stringify([stats, loading]);
+    if (sv.dataset.sig !== sig) {
+      sv.dataset.sig = sig;
+      if (stats) {
+        const humansPct = stats.members ? stats.humans / stats.members * 100 : 0;
+        sv.innerHTML = '<div class="card-head"><div><h3>Mitglieder</h3></div></div><div class="card-body">' +
+          '<div class="member-split">' + donut(humansPct, Math.round(humansPct) + ' Prozent Menschen, Rest Bots') +
+          '<ul class="kv"><li><span>Menschen</span><b>' + fmtNum(stats.humans) + '</b></li><li><span>Bots</span><b>' + fmtNum(stats.bots) + '</b></li></ul></div>' +
+          '<ul class="kv kv-rows"><li><span>Rollen</span><b>' + fmtNum(stats.roles) + '</b></li><li><span>Boosts</span><b>' + fmtNum(stats.boosts) + (stats.boostTier ? ' · Stufe ' + stats.boostTier : '') + '</b></li></ul></div>';
+      } else {
+        sv.innerHTML = '<div class="card-head"><div><h3>Mitglieder</h3></div></div><div class="card-body">' + emptyNote(loading ? 'Lädt …' : 'Die Server-Zahlen sind gerade nicht verfügbar.') + '</div>';
+      }
+    }
   }
-  $('settingsPanel').querySelectorAll('[data-go]').forEach(b => { b.onclick = () => navGo(b.dataset.go); });
+
+  // Letzte Aktivitäten
+  const ac = $('homeActivity');
+  if (ac) {
+    const sig = JSON.stringify([ov && ov.activity, loading]);
+    if (ac.dataset.sig !== sig) {
+      ac.dataset.sig = sig;
+      let body;
+      if (!ov) body = emptyNote(loading ? 'Lädt …' : 'Die Aktivitäten sind gerade nicht verfügbar.');
+      else if (!ov.activity.length) body = emptyNote('Noch keine Aktivität auf diesem Server.');
+      else body = '<ul class="activity">' + ov.activity.map(a =>
+        '<li><span class="act-dot" data-mod="' + escapeHtml(a.module) + '"></span><div><b>' + escapeHtml(actionLabel(a.action)) + '</b><small>' + escapeHtml(moduleLabel(a.module)) + (a.actorId ? ' · von ' + escapeHtml(shortId(a.actorId)) : '') + (a.reason ? ' · ' + escapeHtml(a.reason) : '') + '</small></div><time datetime="' + new Date(a.at).toISOString() + '" title="' + escapeHtml(fmtDate(a.at)) + '">' + escapeHtml(timeAgo(a.at)) + '</time></li>').join('') + '</ul>';
+      ac.innerHTML = '<div class="card-head"><div><h3>Letzte Aktivitäten</h3></div></div><div class="card-body">' + body + '</div>';
+    }
+  }
+
+  // Hauptkategorien mit Modul-Schaltern
+  const catsEl = $('homeCats');
+  if (catsEl) {
+    const sig = JSON.stringify(state.modules || {});
+    if (catsEl.dataset.sig !== sig) {
+      catsEl.dataset.sig = sig;
+      catsEl.innerHTML = GROUPS.filter(([, ids]) => ids.some(id => CAT_MODULE[id])).map(([gname, ids]) => {
+        const rows = ids.map(id => {
+          const c = C.find(x => x[0] === id); if (!c) return '';
+          const key = CAT_MODULE[id];
+          const isOn = key ? (state.modules || {})[key] !== false : true;
+          const sw = key ? '<button type="button" class="toggle' + (isOn ? ' on' : '') + '" data-mod="' + escapeHtml(key) + '" role="switch" aria-checked="' + isOn + '" aria-label="' + escapeHtml(c[1]) + ' ein- oder ausschalten"><i></i></button>' : '';
+          return '<div class="cat-row' + (isOn ? '' : ' is-off') + '" data-go="' + id + '" role="button" tabindex="0"><span class="cr-name">' + escapeHtml(c[1]) + '</span>' + sw + '<span class="cr-go" aria-hidden="true"></span></div>';
+        }).join('');
+        return '<article class="settings-card glass home-cat"><div class="card-head"><div><h3>' + escapeHtml(gname) + '</h3></div></div><div class="card-body">' + rows + '</div></article>';
+      }).join('');
+      catsEl.querySelectorAll('.toggle[data-mod]').forEach(t => {
+        t.onclick = async (ev) => {
+          ev.stopPropagation();
+          t.disabled = true;
+          const key = t.dataset.mod, now = !t.classList.contains('on');
+          await setModule(key, now);
+          catsEl.dataset.sig = '';
+          paintHome();
+        };
+      });
+      catsEl.querySelectorAll('.cat-row').forEach(r => {
+        r.onclick = () => navGo(r.dataset.go);
+        r.onkeydown = (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); navGo(r.dataset.go); } };
+      });
+    }
+  }
+
+  const tools = $('homeTools');
+  if (tools && !tools.dataset.ready) {
+    tools.dataset.ready = '1';
+    tools.innerHTML = '<div class="card-head"><div><h3>Werkzeuge</h3></div></div><div class="card-body"><div class="quick-actions">' +
+      '<button type="button" class="btn" id="homeCheck">Systemcheck</button>' +
+      '<button type="button" class="btn" id="homeLogs">Log-Kanäle anlegen</button>' +
+      '<button type="button" class="btn" id="homeDiscord">Kanäle und Rollen laden</button>' +
+      '</div><div class="check-out" id="homeCheckOut" hidden></div></div>';
+    const dd = $('homeDiscord'); if (dd) dd.onclick = async () => { dd.classList.add('is-spinning'); try { await refreshDiscordData(); toast('Kanäle und Rollen geladen'); } finally { dd.classList.remove('is-spinning'); } };
+    const out = $('homeCheckOut');
+    const showOut = (txt) => { if (out) { out.hidden = false; out.textContent = txt; } };
+    const chk = $('homeCheck');
+    if (chk) chk.onclick = async () => {
+      if (!state.guildId) { toast('Wähle zuerst einen Server'); return; }
+      chk.classList.add('is-spinning');
+      try { const r = await API.post('/api/guilds/' + state.guildId + '/system-check', {}); showOut(String(r.text || 'Keine Daten').replace(/\*\*/g, '').replace(/`/g, '')); toast(r.bad ? r.bad + ' Punkt(e) prüfen' : 'Alles in Ordnung'); }
+      catch (e) { showOut(e.message || 'Systemcheck fehlgeschlagen'); }
+      finally { chk.classList.remove('is-spinning'); }
+    };
+    const lg = $('homeLogs');
+    if (lg) lg.onclick = async () => {
+      if (!state.guildId) { toast('Wähle zuerst einen Server'); return; }
+      if (!window.confirm('Private Log-Kanäle (nur Team und Bot) anlegen und eintragen?')) return;
+      lg.classList.add('is-spinning');
+      try { const r = await API.post('/api/guilds/' + state.guildId + '/log-channels', {}); showOut(r.note || ((r.created || []).length ? 'Angelegt: ' + r.created.map(c => '#' + c.name).join(', ') : 'Alle Log-Kanäle sind schon eingetragen.')); toast('Log-Kanäle geprüft'); }
+      catch (e) { showOut(e.message || 'Anlegen fehlgeschlagen'); }
+      finally { lg.classList.remove('is-spinning'); }
+    };
+  }
+}
+
+/* ---------- Statistiken ---------- */
+function wireStats(){
+  const panel = $('settingsPanel'); if (!panel) return;
+  const grid = panel.querySelector('.settings-grid'); if (!grid) return;
+  if (!state.guildId) { grid.innerHTML = '<article class="settings-card glass"><div class="card-body">' + emptyNote('Wähle zuerst einen Server.') + '</div></article>'; return; }
+  const days = state._statsDays || 7;
+  grid.innerHTML =
+    '<div class="seg" role="group" aria-label="Zeitraum">' + [7, 14, 30].map(n => '<button type="button" class="seg-btn' + (n === days ? ' on' : '') + '" data-days="' + n + '" aria-pressed="' + (n === days) + '">' + n + ' Tage</button>').join('') + '</div>' +
+    '<div class="stat-grid" id="stTiles"></div>' +
+    '<div class="home-cols">' +
+      '<article class="settings-card glass" id="stTickets"></article>' +
+      '<article class="settings-card glass" id="stActions"></article>' +
+    '</div>' +
+    '<div class="home-cols">' +
+      '<article class="settings-card glass" id="stTeam"></article>' +
+      '<article class="settings-card glass" id="stHours"></article>' +
+    '</div>';
+  panel.querySelectorAll('.seg-btn').forEach(b => { b.onclick = () => { state._statsDays = parseInt(b.dataset.days, 10) || 7; wireStats(); }; });
+  const gid = state.guildId;
+  const loadingCard = (id, title) => { const el = $(id); if (el) el.innerHTML = '<div class="card-head"><div><h3>' + title + '</h3></div></div><div class="card-body">' + emptyNote('Lädt …') + '</div>'; };
+  loadingCard('stTickets', 'Tickets'); loadingCard('stActions', 'Aktionen pro Tag'); loadingCard('stTeam', 'Team-Aktivität'); loadingCard('stHours', 'Support-Zeiten');
+  const stillHere = () => state.currentCat === 'stats' && state.guildId === gid && (state._statsDays || 7) === days;
+  const fail = (id, title, text) => { const el = $(id); if (el) el.innerHTML = '<div class="card-head"><div><h3>' + title + '</h3></div></div><div class="card-body">' + emptyNote(text) + '</div>'; };
+
+  API.get('/api/guilds/' + gid + '/stats').then(s => {
+    if (!stillHere()) return;
+    const tl = $('stTiles'); if (!tl) return;
+    const t = (label, v, sub) => '<div class="stat-card glass"><span class="sc-label">' + label + '</span><span class="sc-value"><span data-count="' + v + '">' + fmtNum(v) + '</span></span><span class="sc-sub">' + escapeHtml(sub || '') + '</span></div>';
+    tl.innerHTML = t('Mitglieder', s.members, fmtNum(s.humans) + ' Menschen · ' + fmtNum(s.bots) + ' Bots') + t('Kanäle', s.channels, fmtNum(s.textChannels) + ' Text · ' + fmtNum(s.voiceChannels) + ' Sprache') + t('Rollen', s.roles, 'auf dem Server') + t('Boosts', s.boosts, s.boostTier ? 'Stufe ' + s.boostTier : 'Keine Stufe');
+    paintCounts(tl);
+  }).catch(() => { const tl = $('stTiles'); if (tl) tl.innerHTML = ''; });
+
+  API.get('/api/guilds/' + gid + '/overview?days=' + days + '&limit=1').then(o => {
+    if (!stillHere()) return;
+    const keys = [{ key: 'opened', cls: 'a', label: 'Geöffnet' }, { key: 'closed', cls: 'b', label: 'Geschlossen' }];
+    const any = o.series.some(s => s.opened || s.closed);
+    const el = $('stTickets');
+    if (el) el.innerHTML = '<div class="card-head"><div><h3>Tickets</h3><span class="card-meta">' + fmtNum(o.tickets.opened) + ' geöffnet · ' + fmtNum(o.tickets.closed) + ' geschlossen · ' + fmtNum(o.tickets.open) + ' offen</span></div>' + legend(keys) + '</div><div class="card-body">' + barChart(o.series, keys, 'Tickets pro Tag, letzte ' + days + ' Tage') + (any ? '' : emptyNote('Keine Tickets in diesem Zeitraum.')) + '</div>';
+    const ak = [{ key: 'actions', cls: 'a', label: 'Aktionen' }];
+    const total = o.series.reduce((n, s) => n + s.actions, 0);
+    const el2 = $('stActions');
+    if (el2) el2.innerHTML = '<div class="card-head"><div><h3>Aktionen pro Tag</h3><span class="card-meta">' + fmtNum(total) + ' Aktionen im Bot-Protokoll</span></div></div><div class="card-body">' + barChart(o.series, ak, 'Aktionen pro Tag, letzte ' + days + ' Tage') + (total ? '' : emptyNote('Keine Aktionen in diesem Zeitraum.')) + '</div>';
+  }).catch(() => { if (!stillHere()) return; fail('stTickets', 'Tickets', 'Die Ticket-Zahlen sind gerade nicht verfügbar.'); fail('stActions', 'Aktionen pro Tag', 'Die Aktionen sind gerade nicht verfügbar.'); });
+
+  API.get('/api/guilds/' + gid + '/team-stats?days=' + days).then(r => {
+    if (!stillHere()) return;
+    const staff = (r.staff || []).filter(x => x.actions > 0).slice(0, 8);
+    const max = Math.max(1, ...staff.map(x => x.actions));
+    const el = $('stTeam');
+    if (el) el.innerHTML = '<div class="card-head"><div><h3>Team-Aktivität</h3><span class="card-meta">' + fmtNum((r.summary && r.summary.staffActive) || 0) + ' aktiv · ' + fmtNum((r.summary && r.summary.totalActions) || 0) + ' Aktionen</span></div></div><div class="card-body">' +
+      (staff.length ? '<ul class="rank-bars">' + staff.map((x, i) => '<li style="--w:' + Math.round(x.actions / max * 100) + '%;--i:' + i + '"><span class="rb-name" title="' + escapeHtml(x.userId) + '">Mitglied ' + escapeHtml(shortId(x.userId)) + '</span><span class="rb-bar"><i></i></span><b>' + fmtNum(x.actions) + '</b></li>').join('') + '</ul>' : emptyNote('Keine Team-Aktionen in diesem Zeitraum.')) + '</div>';
+  }).catch(() => { if (stillHere()) fail('stTeam', 'Team-Aktivität', 'Die Team-Zahlen sind gerade nicht verfügbar.'); });
+
+  API.get('/api/guilds/' + gid + '/support-heatmap?days=' + Math.min(30, days)).then(r => {
+    if (!stillHere()) return;
+    const hours = (r.hours || []).map((v, i) => ({ day: i, v }));
+    const max = Math.max(1, r.max || 1);
+    const any = hours.some(x => x.v);
+    const el = $('stHours');
+    if (el) el.innerHTML = '<div class="card-head"><div><h3>Support-Zeiten</h3><span class="card-meta">Wann Tickets und Support-Fälle anfallen</span></div></div><div class="card-body">' +
+      '<div class="hour-chart" role="img" aria-label="Support-Fälle nach Uhrzeit">' + hours.map(x => '<i style="--h:' + Math.round(x.v / max * 100) + '%;--i:' + x.day + '" class="' + (x.v ? '' : 'is-zero') + '" title="' + String(x.day).padStart(2, '0') + ' Uhr: ' + x.v + '"></i>').join('') + '</div><div class="hour-axis"><span>0 Uhr</span><span>12 Uhr</span><span>23 Uhr</span></div>' + (any ? '' : emptyNote('Keine Support-Fälle in diesem Zeitraum.')) + '</div>';
+  }).catch(() => { if (stillHere()) fail('stHours', 'Support-Zeiten', 'Die Support-Zeiten sind gerade nicht verfügbar.'); });
+}
+
+/* ---------- Staffora Team: Zugriffsanfragen dieses Servers ---------- */
+const REQ_STATUS = { pending: ['Offen', 'warn'], approved: ['Freigegeben', 'ok'], denied: ['Abgelehnt', 'bad'] };
+function wireStaffTeam(){
+  const panel = $('settingsPanel'); if (!panel) return;
+  const grid = panel.querySelector('.settings-grid'); if (!grid) return;
+  if (!state.guildId) { grid.innerHTML = '<article class="settings-card glass"><div class="card-body">' + emptyNote('Wähle zuerst einen Server.') + '</div></article>'; return; }
+  const gid = state.guildId;
+  grid.innerHTML = '<article class="settings-card glass"><div class="card-body">' + emptyNote('Lädt …') + '</div></article>';
+  const card = (r) => {
+    const st = REQ_STATUS[r.status] || [r.status || 'Unbekannt', ''];
+    const name = r.requesterTag || ('Mitglied ' + shortId(r.requesterId));
+    return '<article class="req-card glass" data-status="' + escapeHtml(r.status) + '">' +
+      avatarHtml(name, r.requesterId, null, 'avatar-lg') +
+      '<div class="rq-main"><div class="rq-top"><b>' + escapeHtml(name) + '</b><span class="chip" data-tone="' + st[1] + '">' + escapeHtml(st[0]) + '</span></div>' +
+      '<dl class="rq-meta"><div><dt>Benutzer-ID</dt><dd>' + escapeHtml(r.requesterId) + '</dd></div><div><dt>Server-ID</dt><dd>' + escapeHtml(r.guildId) + '</dd></div><div><dt>Angefragt</dt><dd>' + escapeHtml(fmtDate(r.at)) + '</dd></div>' +
+      (r.resolvedAt ? '<div><dt>Entschieden</dt><dd>' + escapeHtml(fmtDate(r.resolvedAt)) + '</dd></div>' : '') + '</dl>' +
+      (r.reason ? '<p class="rq-reason">' + escapeHtml(r.reason) + '</p>' : '') + '</div></article>';
+  };
+  API.get('/api/guilds/' + gid + '/staff-access').then(r => {
+    if (state.currentCat !== 'staffteam' || state.guildId !== gid) return;
+    const list = (r && r.requests) || [];
+    const open = list.filter(x => x.status === 'pending'), done = list.filter(x => x.status !== 'pending');
+    const section = (title, items, empty) => '<section class="req-section"><h2 class="section-title">' + title + (items.length ? ' <span class="count">' + items.length + '</span>' : '') + '</h2>' + (items.length ? '<div class="req-list">' + items.map(card).join('') + '</div>' : '<article class="settings-card glass"><div class="card-body">' + emptyNote(empty) + '</div></article>') + '</section>';
+    grid.innerHTML = section('Offene Anfragen', open, 'Keine offenen Anfragen.') + section('Verlauf', done, 'Noch keine entschiedenen Anfragen.');
+  }).catch(e => {
+    if (state.currentCat !== 'staffteam' || state.guildId !== gid) return;
+    grid.innerHTML = '<article class="settings-card glass"><div class="card-body">' + emptyNote((e && e.message) || 'Die Anfragen konnten nicht geladen werden.') + '</div></article>';
+  });
 }
 
 setInterval(function(){ try{ refreshStatus(); }catch(e){} }, 60000);
 window.addEventListener('load', function(){ setTimeout(function(){ try{ refreshStatus(); }catch(e){} }, 1200); });
+
+// Navigation nach jedem Neuaufbau an die Dashboard-Rechte anpassen
+(function () { const orig = buildNav; buildNav = function () { const r = orig.apply(this, arguments); try { applyAccessNav(); } catch (_) {} return r; }; })();
+
+// Server-Auswahl schließen (früher Inline-onclick – mit CSP verboten)
+document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('[data-close-picker]')) { const p = document.getElementById('serverPicker'); if (p) p.classList.remove('open'); } });

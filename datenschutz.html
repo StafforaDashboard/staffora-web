@@ -2,12 +2,15 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.discordapp.com https://media.discordapp.net https://staffora.apps.bot-hosting.cloud; media-src 'self' blob: https://staffora.apps.bot-hosting.cloud; font-src 'self' data:; connect-src 'self' https://staffora.apps.bot-hosting.cloud https://*.bot-hosting.cloud; base-uri 'self'; form-action 'self' https://discord.com; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Datenschutz – Staffora</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#06060c">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/site.css?v=scene1">
+<link rel="stylesheet" href="/site.css?v=ui4">
+<script src="/consent.js?v=1"></script>
 </head>
 <body>
 <div class="sky" aria-hidden="true"></div>
@@ -19,41 +22,67 @@
 <main class="wrap legal">
   <span class="eyebrow">Rechtliches</span>
   <h1>Datenschutzerklärung</h1>
-  <h2>1. Verantwortlicher</h2>
-  <dl>
-    <dt>Name</dt><dd data-legal="operatorName" data-label="Name des Betreibers"></dd>
-  </dl>
+  <p>Diese Erklärung beschreibt, welche Daten die Staffora-Website, das Dashboard und der Staffora-Bot verarbeiten. Sie ist keine Rechtsberatung.</p>
 
-  <h2>2. Besuch dieser Website</h2>
-  <p>Beim Aufruf dieser Seite übermittelt dein Browser technisch notwendige Daten an den Server, der die Seite ausliefert, zum Beispiel IP-Adresse, Zeitpunkt, aufgerufene Adresse und Browser-Angaben. Sie werden vom jeweiligen Hosting-Anbieter zur Auslieferung und zur Abwehr von Missbrauch verarbeitet. Die Startseite lädt Schriften und Skripte von der eigenen Domain und bindet keine Werbe- oder Analyse-Dienste ein.</p>
+  <h2>1. Besuch dieser Website</h2>
+  <p>Beim Aufruf dieser Seite übermittelt dein Browser technisch notwendige Daten an den Server, der die Seite ausliefert, zum Beispiel IP-Adresse, Zeitpunkt, aufgerufene Adresse und Browser-Angaben. Sie werden vom jeweiligen Hosting-Anbieter zur Auslieferung und zur Abwehr von Missbrauch verarbeitet (Art. 6 Abs. 1 lit. f DSGVO). Schriften und Skripte kommen von der eigenen Domain. Staffora bindet keine Werbe-, Analyse- oder Statistik-Dienste ein.</p>
+
+  <h2 id="cookies">2. Cookies, lokaler Speicher und Einwilligung</h2>
+  <p>Beim ersten Besuch fragt ein Hinweis unten links, ob Bilder von Discord geladen werden dürfen. Deine Auswahl kannst du jederzeit über „Cookie-Einstellungen“ unten auf jeder Seite (im Dashboard links unten) ändern oder widerrufen.</p>
+  <table class="legal-table">
+    <thead><tr><th>Name</th><th>Art</th><th>Zweck</th><th>Dauer</th></tr></thead>
+    <tbody>
+      <tr><td><code>staffora_oauth</code></td><td>Cookie, notwendig</td><td>Absicherung der Anmeldung mit Discord</td><td>10 Minuten</td></tr>
+      <tr><td><code>staffora_token</code></td><td>Lokaler Speicher, notwendig</td><td>Signiertes Sitzungs-Token für das Dashboard</td><td>bis zur Abmeldung, gültig höchstens 12 Stunden</td></tr>
+      <tr><td><code>staffora.lang</code></td><td>Lokaler Speicher, notwendig</td><td>Gewählte Sprache</td><td>bis du ihn löschst</td></tr>
+      <tr><td><code>staffora_collapsed</code>, <code>staffora_sb_collapsed</code>, <code>staffora_navgroups</code></td><td>Lokaler Speicher, notwendig</td><td>Eingeklappte Bereiche und Seitenleiste im Dashboard</td><td>bis du ihn löschst</td></tr>
+      <tr><td><code>staffora_sec_tab</code></td><td>Sitzungsspeicher, notwendig</td><td>Zuletzt geöffneter Reiter auf der Security-Seite</td><td>bis der Tab geschlossen wird</td></tr>
+      <tr><td><code>staffora_staff_pw</code>, <code>staffora_staff_ok</code> und Zugangsschlüssel</td><td>Lokaler und Sitzungsspeicher, notwendig</td><td>Anmeldung im internen Staff-Bereich (nur Team)</td><td>bis zur Abmeldung</td></tr>
+      <tr><td><code>staffora_consent</code></td><td>Lokaler Speicher, notwendig</td><td>Deine Auswahl in diesem Hinweis und der Stand der Datenschutzerklärung, den du gesehen hast</td><td>bis du ihn löschst</td></tr>
+    </tbody>
+  </table>
+  <p>Diese Einträge sind für die angefragten Funktionen unbedingt erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG) und brauchen keine Einwilligung.</p>
+  <p><strong>Bilder von Discord (nur mit Einwilligung):</strong> Profilbilder und Server-Icons werden direkt von <code>cdn.discordapp.com</code> geladen. Dabei erhält Discord Inc. (USA) deine IP-Adresse und Browser-Angaben; eine Verarbeitung außerhalb der EU ist möglich. Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO, § 25 Abs. 1 TDDDG). Ohne Einwilligung zeigen die Seiten Anfangsbuchstaben statt Bildern. Der Widerruf gilt ab dem Zeitpunkt, an dem du ihn erklärst.</p>
+  <p><strong>Statistik und Werbung:</strong> werden nicht genutzt.</p>
+  <p><a href="#cookies" data-consent-open>Cookie-Einstellungen öffnen</a></p>
 
   <h2>3. Anmeldung mit Discord (Dashboard)</h2>
   <p>Für das Dashboard meldest du dich über Discord (OAuth2) an. Wir fragen die Bereiche <code>identify</code> und <code>guilds</code> ab und erhalten dadurch deine Discord-ID, deinen Benutzernamen, dein Profilbild und die Liste deiner Server mit deinen Rechten dort. Damit prüfen wir, welche Server du verwalten darfst.</p>
   <ul>
     <li>Das Discord-Zugriffstoken wird nur auf dem Server der Anwendung gespeichert (Sitzung, höchstens 12 Stunden) und nicht an den Browser gesendet.</li>
-    <li>Im Browser liegt ein signiertes Sitzungs-Token (lokaler Speicher). Für die kurze Anmeldung wird zusätzlich ein technisch notwendiges Cookie gesetzt (<code>staffora_oauth</code>, 10 Minuten, nur zur Absicherung des Anmelde-Vorgangs).</li>
+    <li>Im Browser liegt ein signiertes Sitzungs-Token (lokaler Speicher). Für die kurze Anmeldung wird zusätzlich ein technisch notwendiges Cookie gesetzt (<code>staffora_oauth</code>, 10 Minuten, nur zur Absicherung des Anmelde-Vorgangs). Einzelheiten stehen in <a href="#cookies">Abschnitt 2</a>.</li>
     <li>Beim Abmelden wird die Sitzung auf dem Server gelöscht.</li>
   </ul>
 
   <h2>4. Daten, die der Bot auf Servern verarbeitet</h2>
-  <p>Der Bot speichert Einstellungen und Protokolle des jeweiligen Discord-Servers, je nach eingeschalteten Modulen zum Beispiel Tickets, Bewerbungen, Ausweis-Angaben, Dienstzeiten, Abmeldungen, XP, Moderations- und Audit-Protokolle. Welche Module genutzt werden und welche Angaben Mitglieder dort machen, bestimmt das Team des jeweiligen Servers. Es kann deshalb eine eigene Verantwortung des Server-Betreibers gegenüber seinen Mitgliedern bestehen.</p>
+  <p>Der Bot speichert Einstellungen und Protokolle des jeweiligen Discord-Servers, je nach eingeschalteten Modulen zum Beispiel Tickets, Bewerbungen, Ausweis-Angaben, Dienstzeiten, Abmeldungen, XP, Moderations- und Audit-Protokolle.</p>
+  <p>Die Schutz-Module (Security, AutoMod) werten Aktionen und Nachrichten auf dem Server automatisch aus, um Spam, Raids und das massenhafte Löschen von Kanälen oder Rollen zu verhindern. Dafür zählt der Bot kurzzeitig im Arbeitsspeicher, wer wann welche Aktion ausgeführt hat (höchstens für das eingestellte Zeitfenster). Greift eine Regel, werden User-ID, Grund, Strafe und – bei AutoMod – der Nachrichteninhalt in den Log-Kanal des Servers geschrieben und als Vorfall gespeichert. Bei einem Temp-Ban speichert der Bot User-ID und Ablaufzeit, bis der Bann aufgehoben ist. Welche Regeln gelten und wie streng sie sind, stellt das Team des jeweiligen Servers ein.</p>
+  <p> Welche Module genutzt werden und welche Angaben Mitglieder dort machen, bestimmt das Team des jeweiligen Servers. Es kann deshalb eine eigene Verantwortung des Server-Betreibers gegenüber seinen Mitgliedern bestehen.</p>
 
   <h2>5. Empfänger und Drittanbieter</h2>
   <ul>
     <li>Discord Inc. (Anmeldung, Betrieb des Bots auf Discord).</li>
-    <li>Hosting-Anbieter der Website und des Bots.</li>
+    <li>Hosting-Anbieter der Website und des Bots; die Bot-Daten liegen in einer Datenbank bei diesem Anbieter (bot-hosting.net).</li>
+    <li>Bei Käufen: Discord (App-Abos in Discord), Stripe Payments Europe Ltd., PayPal (Europe) S.à r.l. et Cie, S.C.A. oder Überweisung auf unser Konto. Karten- und Kontodaten gibst du nur beim jeweiligen Anbieter ein; Staffora erhält nur die Server-ID, deine Discord-ID, den gekauften Plan, Betrag, Laufzeit, eine Bestell- bzw. Zahlungsnummer und bei Überweisungen den Verwendungszweck. Diese Bestelldaten speichern wir verschlüsselt und bewahren Rechnungsdaten so lange auf, wie es das Steuer- und Handelsrecht verlangt (in der Regel bis zu 10 Jahre).</li>
     <li>Optional und nur, wenn der Bot-Betreiber es eingerichtet hat: ein KI-Dienst für Ticket-Antwortvorschläge. Dabei werden Ticket-Texte an diesen Dienst gesendet.</li>
   </ul>
+
+  <p>Für einen Custom Bot speichert Staffora den Bot-Token, den du eingibst, verschlüsselt und nutzt ihn nur, um diesen Bot für deinen Server zu betreiben. Beim Entfernen wird er gelöscht.</p>
 
   <h2>6. Speicherdauer</h2>
   <p>Sitzungen laufen nach spätestens 12 Stunden ab. Server-Daten bleiben gespeichert, solange der Bot auf dem Server genutzt wird oder bis der Betreiber sie löscht. Konkrete Fristen legt der Betreiber fest.</p>
 
   <h2>7. Deine Rechte</h2>
-  <p>Du hast – soweit gesetzlich vorgesehen – das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch sowie das Recht, dich bei einer Datenschutz-Aufsichtsbehörde zu beschweren. Wende dich dafür an die oben genannte Kontaktadresse.</p>
+  <p>Du hast – soweit gesetzlich vorgesehen – das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch sowie das Recht, dich bei einer Datenschutz-Aufsichtsbehörde zu beschweren. Wende dich dafür an die Kontaktmöglichkeit im <a href="/impressum.html">Impressum</a> oder an das Team auf dem Staffora-Support-Server.</p>
+
+  <h2 id="aenderungen">8. Änderungen dieser Erklärung</h2>
+  <ul>
+    <li><strong>29. November 2026:</strong> Neuer Abschnitt 2 zu Cookies, lokalem Speicher und Einwilligung (Hinweis beim ersten Besuch, Bilder von Discord nur noch mit Einwilligung, Liste aller gespeicherten Einträge). Abschnitt 4 um die automatische Auswertung durch die Schutz-Module (Anti-Nuke, Anti-Raid, Anti-Spam, AutoMod) und Temp-Bans ergänzt. Der Abschnitt „Verantwortlicher“ wurde entfernt; Kontakt über das Impressum. Die Abschnitte wurden neu nummeriert.</li>
+  </ul>
 
   <p>Stand: <span id="legalUpdated"></span></p>
 </main>
-<footer class="footer"><div class="wrap"><span>© <span id="year">2026</span> Staffora</span><nav aria-label="Fußzeile"><a href="/">Startseite</a><a href="/impressum.html">Impressum</a></nav></div></footer>
+<footer class="footer"><div class="wrap"><span>© <span id="year">2026</span> Staffora · Website, Dashboard und Bot. Alle Rechte vorbehalten. <a href="/impressum.html#copyright">Copyright</a></span><nav aria-label="Fußzeile"><a href="/">Startseite</a><a href="/impressum.html">Impressum</a><a href="#cookies" data-consent-open>Cookie-Einstellungen</a></nav></div></footer>
 </div>
 <script src="/legal.js"></script>
 </body>

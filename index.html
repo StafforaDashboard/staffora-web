@@ -2,32 +2,35 @@
 <html lang="de" class="no-js">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.discordapp.com https://media.discordapp.net https://staffora.apps.bot-hosting.cloud; media-src 'self' blob: https://staffora.apps.bot-hosting.cloud; font-src 'self' data:; connect-src 'self' https://staffora.apps.bot-hosting.cloud https://*.bot-hosting.cloud; base-uri 'self'; form-action 'self' https://discord.com; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Staffora Bot – Discord-Bot für Server-Teams</title>
 <meta name="description" content="Staffora ist ein Discord-Bot mit Web-Dashboard für Tickets, Support, Team- und Ranglaufbahn, Dienstzeiten, Moderation und RP-Werkzeuge. Alles im Dashboard einstellbar.">
-<meta name="theme-color" content="#06060c">
+<meta name="theme-color" content="#000000">
 <meta property="og:title" content="Staffora Bot">
 <meta property="og:description" content="Discord-Bot mit Web-Dashboard für Tickets, Team, Moderation und RP-Werkzeuge.">
 <meta property="og:type" content="website">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/site.css?v=scene1">
-<script>document.documentElement.className='js';</script>
+<link rel="stylesheet" href="/site.css?v=ui7">
+<script src="/js-flag.js"></script>
+<script src="/consent.js?v=1"></script>
 </head>
 <body>
 <a class="skip" href="#main">Zum Inhalt springen</a>
 <div class="sky" aria-hidden="true"></div>
-<div class="plates" aria-hidden="true"><i style="--n:0"></i><i style="--n:1"></i><i style="--n:2"></i><i style="--n:3"></i><i style="--n:4"></i><i style="--n:5"></i></div>
 <canvas id="scene" aria-hidden="true"></canvas>
 
 <div class="page">
 <header class="nav">
   <a class="brand" href="/" aria-label="Staffora – Startseite"><span class="brand-mark" aria-hidden="true">S</span><span>Staffora</span></a>
   <nav class="nav-links" id="navLinks" aria-label="Hauptnavigation">
-    <a href="#features">Features</a>
-    <a href="#vorteile">Vorteile</a>
-    <a href="#einrichtung">Einrichtung</a>
-    <a href="#server">Server</a>
+    <a href="#systeme">Systeme</a>
+    <a href="#features">Funktionen</a>
+    <a href="/status/">Status</a>
+    <a href="/changelog.html">Changelog</a>
+    <a href="/preise.html">Pläne</a>
     <a href="#faq">FAQ</a>
   </nav>
   <div class="nav-actions">
@@ -38,108 +41,119 @@
 </header>
 
 <main id="main">
-  <section class="hero" id="top" aria-labelledby="h-hero">
-    <div class="wrap">
-      <span class="eyebrow">Discord-Bot · Web-Dashboard</span>
-      <h1 id="h-hero"><span class="grad">Staffora</span> Bot</h1>
-      <p class="lead">Tickets, Support, Team und Ranglaufbahn, Dienstzeiten, Moderation und RP-Werkzeuge in einem Bot. Du richtest alles bequem im Dashboard ein.</p>
-      <div class="hero-actions">
-        <a class="btn btn-primary" href="#" data-invite>Bot einladen <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-        <a class="btn" href="/dashboard/" data-dashboard>Dashboard öffnen</a>
-        <a class="btn" href="#features">Features entdecken</a>
+  <section class="hero hero-black hero-w" id="top" aria-labelledby="h-hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <h1 id="h-hero">Dein Server.<br><span>Ein Bot. Ein Dashboard.</span></h1>
+        <p class="lead">Tickets, Team, Moderation, Roleplay und Community – mit über 50 Modulen, alle im Browser eingestellt. Was du nicht brauchst, schaltest du ab.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#" data-invite>Bot einladen</a>
+          <a class="btn" href="/dashboard/" data-dashboard>Dashboard öffnen</a>
+        </div>
+        <p class="hero-hint">Du wählst den Server und bestätigst die Rechte direkt in Discord. Kein Administrator-Recht nötig.</p>
+        <div class="hero-chips">
+          <span class="chip" id="statChip" hidden><i></i><span id="statText"></span></span>
+          <span class="chip">Anmeldung über Discord</span>
+          <span class="chip">Deutsch und Englisch</span>
+        </div>
       </div>
-      <p class="hero-hint">Beim Einladen wählst du den Server und bestätigst die Rechte selbst direkt in Discord. Der Bot verlangt kein Administrator-Recht.</p>
-      <div class="hero-chips">
-        <span class="chip" id="statChip" hidden><i></i><span id="statText"></span></span>
-        <span class="chip">Anmeldung über Discord</span>
-        <span class="chip">Alles auf Deutsch</span>
+      <figure class="hero-widgets" aria-label="Beispiel: Ticket-Panel in Discord">
+        <div class="dc-msg dc-main">
+          <div class="dc-meta"><span class="dc-av">S</span><b>Staffora</b><span class="dc-app">App</span><time>Heute um 14:02</time></div>
+          <div class="dc-card">
+            <h4>Support</h4>
+            <p>Du brauchst Hilfe? Wähle eine Kategorie und öffne ein Ticket. Ein Teammitglied meldet sich gleich.</p>
+            <div class="dc-select"><span>Kategorie wählen</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></div>
+            <div class="dc-btns"><span class="dcb dcb-blue">Ticket öffnen</span><span class="dcb">Meine Tickets</span></div>
+            <div class="dc-ph" aria-hidden="true"><span>Staffora</span></div>
+          </div>
+        </div>
+        <div class="dc-toast w-a"><i class="dot" data-s="up"></i><span><b>Ticket #0142</b> übernommen von Mia</span></div>
+        <div class="dc-toast w-b"><i class="dot" data-s="maintenance"></i><span><b>Warteraum</b> Lukas wartet seit 2 Min.</span></div>
+        <figcaption class="hero-cap">Beispielansicht – so sehen Staffora-Panels in Discord aus.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="sec" id="systeme" aria-labelledby="h-sys">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <p class="kicker">Systeme</p>
+        <h2 class="h2" id="h-sys">So sieht Staffora in Discord aus</h2>
+        <p class="sec-lead">Beispiele mit erfundenen Namen. Texte, Titel, Bilder und Knöpfe stellst du im Dashboard selbst ein.</p>
+      </div>
+      <div class="wdg-grid">
+        <figure class="wdg reveal "><div class="dc-msg"><div class="dc-meta"><span class="dc-av">S</span><b>Staffora</b><span class="dc-app">App</span><time>Heute um 14:02</time></div><div class="dc-card"><h4>Ticket #0142 · Bewerbung</h4><p>Hallo! Danke für dein Ticket. Ein Teammitglied übernimmt gleich.</p><div class="dc-fields"><div><small>Erstellt von</small>Jonas</div><div><small>Übernommen von</small>Mia</div></div><div class="dc-btns"><span class="dcb">Freigeben</span><span class="dcb dcb-red">Schließen</span><span class="dcb">Schließ-Anfrage</span></div><div class="dc-ph" aria-hidden="true"><span>Staffora</span></div></div></div><figcaption><b>Tickets</b><span>Kategorien, Übernehmen, Freigeben, Schließen und Snippets</span></figcaption></figure>
+        <figure class="wdg reveal "><div class="dc-msg"><div class="dc-meta"><span class="dc-av">S</span><b>Staffora</b><span class="dc-app">App</span><time>Heute um 14:02</time></div><div class="dc-card"><h4>Neuer Support-Fall</h4><p><b>Lukas</b> wartet im Warteraum. Musik läuft, bis jemand übernimmt.</p><div class="dc-fields"><div><small>Wartet seit</small>2 Minuten</div><div><small>Kanal</small>Support 1</div></div><div class="dc-btns"><span class="dcb dcb-green">Übernehmen</span></div><div class="dc-ph" aria-hidden="true"><span>Staffora</span></div></div></div><figcaption><b>Warteraum</b><span>Voice-Support mit eigener Musik oder Ansage</span></figcaption></figure>
+        <figure class="wdg reveal "><div class="dc-msg"><div class="dc-meta"><span class="dc-av">S</span><b>Staffora</b><span class="dc-app">App</span><time>Heute um 14:02</time></div><div class="dc-card"><h4>Uprank</h4><p><b>Mia</b> wurde befördert.</p><div class="dc-ranks"><span>Supporter</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span class="on">Moderator</span></div><div class="dc-fields"><div><small>XP</small>1.240</div><div><small>Durch</small>Teamleitung</div></div><div class="dc-ph" aria-hidden="true"><span>Staffora</span></div></div></div><figcaption><b>Ranglaufbahn</b><span>Upranks, Downranks und XP mit Verlauf</span></figcaption></figure>
+        <figure class="wdg reveal "><div class="dc-msg"><div class="dc-meta"><span class="dc-av">S</span><b>Staffora</b><span class="dc-app">App</span><time>Heute um 14:02</time></div><div class="dc-card"><h4>Im Dienst</h4><ul class="dc-list"><li><i class="dot" data-s="up"></i>Mia<span>2 Std. 14 Min.</span></li><li><i class="dot" data-s="up"></i>Jonas<span>48 Min.</span></li><li><i class="dot" data-s="degraded"></i>Sara<span>Pause</span></li><li><i class="dot"></i>Tim<span>Abgemeldet bis Fr.</span></li></ul><div class="dc-btns"><span class="dcb dcb-green">Einstempeln</span><span class="dcb">Ausstempeln</span></div><div class="dc-ph" aria-hidden="true"><span>Staffora</span></div></div></div><figcaption><b>Dienst &amp; Abmeldungen</b><span>Stempeluhr, Pausen und Abmeldungen</span></figcaption></figure>
+        <figure class="wdg reveal "><div class="dc-msg"><div class="dc-meta"><span class="dc-av">S</span><b>Staffora</b><span class="dc-app">App</span><time>Heute um 14:02</time></div><div class="dc-card"><h4>Anti-Raid ausgelöst</h4><p>12 Beitritte in 10 Sekunden. Neue Beitritte sind 10 Minuten gesperrt.</p><div class="dc-fields"><div><small>Aktion</small>Timeout + Sperre</div><div><small>Betroffen</small>12 Konten</div></div><div class="dc-btns"><span class="dcb">Sperre aufheben</span><span class="dcb dcb-red">Alle bannen</span></div><div class="dc-ph" aria-hidden="true"><span>Staffora</span></div></div></div><figcaption><b>Moderation &amp; Schutz</b><span>Anti-Nuke, Anti-Raid, Anti-Spam und AutoMod</span></figcaption></figure>
+        <figure class="wdg reveal "><div class="dc-msg"><div class="dc-meta"><span class="dc-av">S</span><b>Staffora</b><span class="dc-app">App</span><time>Heute um 14:02</time></div><div class="dc-card"><h4>Neue Bewerbung · Supporter</h4><div class="dc-qa"><small>Warum möchtest du ins Team?</small><p>Ich helfe gern und bin abends fast immer online.</p><small>Erfahrung</small><p>Ein Jahr Support auf einem RP-Server.</p></div><div class="dc-btns"><span class="dcb dcb-green">Annehmen</span><span class="dcb dcb-red">Ablehnen</span><span class="dcb">Interview</span></div><div class="dc-ph" aria-hidden="true"><span>Staffora</span></div></div></div><figcaption><b>Bewerbungen</b><span>Eigene Fragen, Interviews und Freigabe</span></figcaption></figure>
+        <figure class="wdg reveal dc-welcome"><div class="dc-msg"><div class="dc-meta"><span class="dc-av">S</span><b>Staffora</b><span class="dc-app">App</span><time>Heute um 14:02</time></div><div class="dc-card"><div class="dc-banner"><span class="dc-bav">L</span><div><b>Willkommen, Lea!</b><small>Mitglied #1.024</small></div></div><p>Schön, dass du da bist. Lies die Regeln und hol dir deine Rollen.</p><div class="dc-btns"><span class="dcb">Regeln</span><span class="dcb">Rollen wählen</span></div><div class="dc-ph" aria-hidden="true"><span>Staffora</span></div></div></div><figcaption><b>Willkommen &amp; Self-Roles</b><span>Eigene Bilder, auch als GIF, Rollen per Menü oder Knopf</span></figcaption></figure>
+        <figure class="wdg reveal "><div class="dc-msg"><div class="dc-meta"><span class="dc-av">S</span><b>Staffora</b><span class="dc-app">App</span><time>Heute um 14:02</time></div><div class="dc-card"><h4>Giveaway</h4><p><b>1 Monat Nitro</b></p><div class="dc-fields"><div><small>Endet</small>in 2 Stunden</div><div><small>Teilnehmer</small>54</div><div><small>Gewinner</small>1</div></div><div class="dc-btns"><span class="dcb dcb-blue">Teilnehmen</span></div><div class="dc-ph" aria-hidden="true"><span>Staffora</span></div></div></div><figcaption><b>Giveaways</b><span>Mit Teilnahme-Bedingungen und Auslosung</span></figcaption></figure>
+        <figure class="wdg reveal "><div class="dc-msg"><div class="dc-meta"><span class="dc-av">S</span><b>Staffora</b><span class="dc-app">App</span><time>Heute um 14:02</time></div><div class="dc-card"><h4>Polizei · Mitglieder</h4><ul class="dc-list"><li><i class="dot" data-s="up"></i>Chef · Max<span>Leitung</span></li><li><i class="dot" data-s="up"></i>Kommissarin · Sara<span>Dienst</span></li><li><i class="dot"></i>Anwärter · Tim<span>Probezeit</span></li></ul><div class="dc-btns"><span class="dcb">Einstellen</span><span class="dcb">Befördern</span><span class="dcb dcb-red">Entlassen</span></div><div class="dc-ph" aria-hidden="true"><span>Staffora</span></div></div></div><figcaption><b>Fraktionen</b><span>Mitglieder, Ränge und Panels für RP-Server</span></figcaption></figure>
       </div>
     </div>
-    <a class="scroll-cue" href="#features">Mehr</a>
   </section>
 
   <section class="sec" id="features" aria-labelledby="h-features">
     <div class="wrap">
-      <span class="eyebrow">Features</span>
-      <h2 id="h-features">Das kann Staffora – <span class="grad">wirklich.</span></h2>
-      <p class="sec-lead">Nur Funktionen, die im Bot eingebaut sind. Jedes Modul lässt sich im Dashboard einzeln ein- und ausschalten.</p>
-      <div class="grid grid-3">
-        <article class="card feature reveal">
-          <div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9a2 2 0 0 0 0 6v3h18v-3a2 2 0 0 1 0-6V6H3z"/><path d="M13 6v12" stroke-dasharray="2 3"/></svg></div>
-          <h3>Tickets &amp; Support</h3>
-          <p>Ticket-Panels mit Kategorien, Übernehmen und Schließen durch das Team, Warteraum mit Voice-Support und Musik sowie Admin Calls.</p>
-          <span class="note">Optional: KI-Antwortvorschläge – nur mit einem KI-Schlüssel des Bot-Betreibers.</span>
-        </article>
-        <article class="card feature reveal" style="--d:.06s">
-          <div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.2a3.2 3.2 0 0 1 0 5.6M18 14.8c2 .6 3 2.3 3 5.2"/></svg></div>
-          <h3>Team &amp; Ranglaufbahn</h3>
-          <p>Uprank, Downrank und Suspendierung mit automatischem Rollenwechsel und Verlauf. Dazu Teamsperre, Testphase und Temp-Rollen.</p>
-        </article>
-        <article class="card feature reveal" style="--d:.12s">
-          <div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
-          <h3>Dienst &amp; Abmeldungen</h3>
-          <p>Dienst-Panel mit Ein- und Ausstempeln, Abmeldungen mit freier Dauer (Stunden, Tage, Wochen) und Gründen, Aufgaben und Aktivitätscheck.</p>
-        </article>
-        <article class="card feature reveal">
-          <div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></div>
-          <h3>XP &amp; Level fürs Team</h3>
-          <p>XP für Staff-Aufgaben, Level, Ranglisten und Upranks für die Besten eines Zeitraums. Gegen XP-Farming: Cooldown, Tageslimit, ausgeschlossene Rollen und Kanäle.</p>
-        </article>
-        <article class="card feature reveal" style="--d:.06s">
-          <div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="11" r="2"/><path d="M6.5 16c.5-1.6 1.6-2.4 2.5-2.4s2 .8 2.5 2.4M14 10h4M14 13.5h3"/></svg></div>
-          <h3>Bewerbungen &amp; Ausweise</h3>
-          <p>Bewerbungsarten und Interviews mit eigenen Fragen, Ausweis-Arten mit eigenen Feldern sowie Fly- und Nametag-Anfragen.</p>
-        </article>
-        <article class="card feature reveal" style="--d:.12s">
-          <div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div>
-          <h3>Moderation &amp; Sicherheit</h3>
-          <p>Warn, Kick, Ban und Timeout, Entbann-Anträge, AutoMod, Anti-Nuke und Anti-Raid, Honeypot, Verifizierung und ein Audit-Log.</p>
-        </article>
-        <article class="card feature reveal">
-          <div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg></div>
-          <h3>RP-Werkzeuge</h3>
-          <p>RP-Start und -Stopp mit Ankündigung und abschaltbarer Ping-Rolle, Server-Status-Panel, Häuser, Fraktionen, Büros und IC-Namen.</p>
-        </article>
-        <article class="card feature reveal" style="--d:.06s">
-          <div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18M8 14h8"/></svg></div>
-          <h3>Embeds &amp; Panels</h3>
-          <p>Embed-Builder, Sticky-Nachrichten, Willkommens- und Abschiedsnachrichten, Rollen-Panel, Giveaways, Vorschläge und Partner-Verwaltung.</p>
-        </article>
-        <article class="card feature reveal" style="--d:.12s">
-          <div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></div>
-          <h3>Web-Dashboard</h3>
-          <p>Alle Einstellungen im Browser: Module einzeln an oder aus, Rollen-Rechte je Funktion, Kanal- und Rollenauswahl mit Suche, Panels direkt senden.</p>
-        </article>
+      <div class="sec-head reveal">
+        <p class="kicker">Funktionen</p>
+        <h2 class="h2" id="h-features">Alles, was Staffora kann</h2>
+        <p class="sec-lead">Nur Funktionen, die wirklich eingebaut sind. Jedes Modul lässt sich im Dashboard einzeln ein- und ausschalten; Befehle gibt es nur für eingeschaltete Module.</p>
+      </div>
+      <div class="mods">
+        <div class="mod-cat reveal"><h3>Support &amp; Tickets<small>Anfragen schnell und sauber erledigen</small></h3><ul class="mod-list"><li><b>Ticket-Panels</b><span>Kategorien mit eigenen Fragen, Übernehmen, Freigeben und Schließen</span></li><li><b>Warteraum</b><span>Voice-Support mit eigener Musik oder Ansage, Übernahme-Kanal</span></li><li class="new"><b>Ticket-Snippets</b><span>Fertige Antworten fürs Team mit einem Klick</span></li><li><b>Ticket-KI</b><span>Antwortvorschläge im Ticket, wenn eingeschaltet</span></li><li><b>Admin Calls</b><span>Team schnell in einen Sprachkanal holen</span></li><li class="new"><b>Ticket-Bilder</b><span>Eigenes Bild beim Schließen und Öffnen</span></li></ul></div>
+        <div class="mod-cat reveal"><h3>Team &amp; Ranglaufbahn<small>Vom Bewerber bis zur Leitung</small></h3><ul class="mod-list"><li class="new"><b>Ranglaufbahn</b><span>Discord-Rollen als Karten, per Ziehen sortieren</span></li><li><b>Gruppen-Rechte</b><span>Aufnehmen, Uprank, Downrank, Suspendieren je Gruppe</span></li><li><b>XP fürs Team</b><span>XP-Gruppen, Ranglisten, Top-Upranks pro Zeitraum</span></li><li><b>Dienst &amp; Abmeldungen</b><span>Ein- und Ausstempeln, Abmeldungen mit Grund</span></li><li><b>Teamsperre, Testphase, Temp-Rollen</b><span>Mit Erinnerungen vor dem Ablauf</span></li><li class="new"><b>Team-Dashboard</b><span>Teamliste, Ränge, Abwesenheiten und Verwarnungen im Browser</span></li></ul></div>
+        <div class="mod-cat reveal"><h3>Bewerbungen &amp; Ausweise<small>Formulare, die du selbst baust</small></h3><ul class="mod-list"><li><b>Bewerbungsarten</b><span>Eigene Fragen, Interviews, Annehmen und Ablehnen</span></li><li><b>Ausweise</b><span>Ausweis-Arten mit eigenen Feldern</span></li><li><b>Fly &amp; Nametag</b><span>Anfragen mit Freigabe durch das Team</span></li></ul></div>
+        <div class="mod-cat reveal"><h3>Moderation &amp; Schutz<small>Fein einstellbar statt Alles-oder-nichts</small></h3><ul class="mod-list"><li><b>Anti-Nuke, Anti-Raid, Anti-Spam</b><span>Wann, wie lange, wie viele Aktionen in welcher Zeit</span></li><li><b>AutoMod &amp; Ghost-Ping</b><span>Wörter, Links, Einladungen und Erwähnungen</span></li><li><b>Warn, Kick, Ban, Timeout</b><span>Mit Verlauf, Entbann-Anträgen und Audit-Log</span></li><li><b>Verifizierung &amp; Honeypot</b><span>Bots und Raider landen nicht im Server</span></li><li><b>Logs</b><span>Alle Logs des Servers samt Fehlern im Dashboard</span></li></ul></div>
+        <div class="mod-cat reveal"><h3>Roleplay &amp; Fraktionen<small>Für RP-Server gebaut</small></h3><ul class="mod-list"><li><b>Fraktionsverwaltung</b><span>Mitglieder, Ränge und Panels wie beim Fraktionsmanager</span></li><li><b>RP-Start und -Stopp</b><span>Ankündigung, Zeitplan und abschaltbare Ping-Rolle</span></li><li><b>Server-Status-Panel</b><span>Spieler, Code und Online-Status</span></li><li><b>Häuser, Büros, IC-Namen</b><span>Verwaltung direkt im Dashboard</span></li></ul></div>
+        <div class="mod-cat reveal"><h3>Community<small>Was dein Server jeden Tag braucht</small></h3><ul class="mod-list"><li class="new"><b>Willkommen &amp; Abschied</b><span>Eigene Bilder, auch animierte GIFs</span></li><li class="new"><b>Self-Roles &amp; Perm-Rollen</b><span>Menü, Knöpfe oder Reaktionen; Rollen bleiben nach dem Rejoin</span></li><li class="new"><b>Geburtstage, Invites, Starboard</b><span>Glückwünsche, Einladungs-Tracking, beste Nachrichten</span></li><li class="new"><b>YouTube-Benachrichtigungen</b><span>Neue Videos automatisch im Kanal</span></li><li class="new"><b>Private Voice &amp; Server-Statistiken</b><span>Join-to-Create und Zähler-Kanäle</span></li><li><b>Giveaways, Vorschläge, Sticky</b><span>Und Partner-Verwaltung</span></li></ul></div>
+        <div class="mod-cat reveal"><h3>Dashboard &amp; Plattform<small>Alles im Browser, nichts per Befehl</small></h3><ul class="mod-list"><li><b>Embed-Builder</b><span>Jedes Embed mit Titel, Text und Bildern anpassbar</span></li><li class="new"><b>Zugriff für Rollen und Nutzer</b><span>Vollzugriff, Bearbeiten oder Ansehen je Bereich</span></li><li><b>Deutsch und Englisch</b><span>Bot und Dashboard komplett umschaltbar</span></li><li class="new"><b>Eigenes Bot-Profil</b><span>Name, Bild, Banner und Bio pro Server (Premium)</span></li><li class="new"><b>Custom Bot</b><span>Dein eigener Bot mit allen Staffora-Systemen, ohne Branding</span></li><li class="new"><b>Status &amp; Changelog</b><span>Live-Status, Störungsmeldungen und jede Neuerung</span></li></ul></div>
       </div>
     </div>
   </section>
 
-  <section class="sec" id="vorteile" aria-labelledby="h-benefits">
+  <section class="sec" id="mehr" aria-labelledby="h-more">
     <div class="wrap">
-      <span class="eyebrow">Vorteile</span>
-      <h2 id="h-benefits">Weniger Chaos. <span class="grad">Mehr Überblick.</span></h2>
-      <div class="grid grid-3">
-        <article class="card benefit reveal"><h3>Alles im Dashboard</h3><p>Du stellst Kanäle, Rollen, Texte und Module im Browser ein. Der Bot hat nur einen festen Befehl: <code>/setup</code>.</p></article>
-        <article class="card benefit reveal" style="--d:.06s"><h3>Nur, was du brauchst</h3><p>Module lassen sich einzeln abschalten. Befehle eines Moduls sind nur da, solange es eingeschaltet ist.</p></article>
-        <article class="card benefit reveal" style="--d:.12s"><h3>Einheitliches Design</h3><p>Panels, Embeds und Meldungen sehen überall gleich aus – mit dem Staffora-Platzhalter unter jeder Nachricht.</p></article>
-        <article class="card benefit reveal"><h3>Rechte nach Rollen</h3><p>Für viele Funktionen wählst du eigene Rollen. Berechtigungen werden im Bot und in der API geprüft, nicht nur im Browser.</p></article>
-        <article class="card benefit reveal" style="--d:.06s"><h3>Faire Einladung</h3><p>Der Einladungs-Link verlangt nur die Rechte, die der Bot wirklich nutzt – kein Administrator-Recht.</p></article>
-        <article class="card benefit reveal" style="--d:.12s"><h3>Auf Deutsch</h3><p>Bot, Dashboard und Meldungen sind auf Deutsch geschrieben – mit klaren Fehlermeldungen statt Rätselraten.</p></article>
+      <h2 class="sr-only" id="h-more">Pläne und Neuerungen</h2>
+      <div class="split">
+        <article class="panel reveal">
+          <p class="kicker">Pläne</p>
+          <h3>Kostenlos starten</h3>
+          <p>Alle Module sind in Free enthalten. Premium und Custom Bot sind bald verfügbar.</p>
+          <div class="plan-mini" id="planMini">
+            <div><b>Free</b><span>0 €</span><small>Alle Module</small></div>
+            <div><b>Premium</b><span>4,99 €</span><small>Bald verfügbar</small></div>
+            <div><b>Custom Bot</b><span>6,99 €</span><small>Bald verfügbar</small></div>
+            <div><b>Partner</b><span>Anfrage</span><small>Auf Discord beantragen</small></div>
+          </div>
+          <div class="actions"><a class="btn" href="/preise.html">Pläne vergleichen</a></div>
+        </article>
+        <article class="panel log-mini reveal" style="--d:.05s">
+          <p class="kicker">Changelog</p>
+          <h4 id="logVer">–</h4>
+          <p id="logTitle">Neuerungen werden geladen …</p>
+          <ul id="logItems"></ul>
+          <div class="actions"><a class="btn" href="/changelog.html">Alle Neuerungen</a><a class="btn" href="/status/">Status</a></div>
+        </article>
       </div>
     </div>
   </section>
 
   <section class="sec" id="einrichtung" aria-labelledby="h-setup">
     <div class="wrap">
-      <span class="eyebrow">Einrichtung</span>
-      <h2 id="h-setup">In vier Schritten <span class="grad">startklar.</span></h2>
+      <div class="sec-head reveal">
+        <h2 id="h-setup">In vier Schritten startklar</h2>
+      </div>
       <ol class="steps">
         <li class="card reveal"><h3>Bot einladen</h3><p>Klicke auf „Bot einladen“, wähle deinen Server und bestätige die Rechte in Discord. Dafür brauchst du „Server verwalten“.</p></li>
-        <li class="card reveal" style="--d:.06s"><h3><code>/setup</code> ausführen</h3><p>Der Systemcheck prüft Rechte und Intents, legt auf Wunsch private Log-Kanäle an und gibt dir den Dashboard-Link.</p></li>
-        <li class="card reveal" style="--d:.12s"><h3>Dashboard öffnen</h3><p>Melde dich mit Discord an. Du siehst deine Server – mit Bot zum Verwalten, ohne Bot mit „Bot hinzufügen“.</p></li>
-        <li class="card reveal" style="--d:.18s"><h3>Module einrichten</h3><p>Module einschalten, Kanäle und Rollen wählen und die Panels direkt aus dem Dashboard senden.</p></li>
+        <li class="card reveal" style="--d:.05s"><h3>Dashboard öffnen</h3><p>Melde dich mit Discord an. Du siehst deine Server – mit Bot zum Verwalten, ohne Bot mit „Bot hinzufügen“.</p></li>
+        <li class="card reveal" style="--d:.1s"><h3>Systemcheck ausführen</h3><p>Im Dashboard prüft der Systemcheck Rechte und Intents und legt auf Wunsch private Log-Kanäle an.</p></li>
+        <li class="card reveal" style="--d:.15s"><h3>Module einrichten</h3><p>Module einschalten, Kanäle und Rollen wählen und die Panels direkt aus dem Dashboard senden.</p></li>
       </ol>
-      <div class="hero-actions" style="margin-top:34px">
+      <div class="hero-actions sec-actions reveal">
         <a class="btn btn-primary" href="#" data-invite>Bot einladen</a>
         <a class="btn" href="/dashboard/" data-dashboard>Dashboard öffnen</a>
       </div>
@@ -148,9 +162,10 @@
 
   <section class="sec" id="server" aria-labelledby="h-server">
     <div class="wrap">
-      <span class="eyebrow">Server</span>
-      <h2 id="h-server">Server mit <span class="grad">Staffora.</span></h2>
-      <p class="sec-lead">Hier erscheinen Server, die der Betreiber ausdrücklich freigegeben hat. Leere Plätze sind als Platzhalter gekennzeichnet.</p>
+      <div class="sec-head reveal">
+        <h2 id="h-server">Server mit Staffora</h2>
+        <p class="sec-lead">Hier erscheinen Server, die der Betreiber ausdrücklich freigegeben hat. Leere Plätze sind als Platzhalter gekennzeichnet.</p>
+      </div>
       <div class="ring-wrap" id="ringWrap" role="group" aria-roledescription="Karussell" aria-label="Server mit Staffora" tabindex="0">
         <div class="ring" id="ring"></div>
       </div>
@@ -166,11 +181,10 @@
 
   <section class="sec" id="upcore" aria-labelledby="h-upcore">
     <div class="wrap">
-      <span class="eyebrow">Partner</span>
-      <h2 id="h-upcore">Upcore</h2>
       <div class="card upcore reveal" id="upcoreCard">
         <div>
-          <h3 id="upcoreName">Upcore</h3>
+          <p class="upcore-tag">Partner</p>
+          <h2 id="h-upcore"><span id="upcoreName">Upcore</span></h2>
           <p id="upcoreText"></p>
           <div class="actions">
             <a class="btn btn-primary" id="upcoreBtn" href="#" target="_blank" rel="noopener noreferrer">Zu Upcore</a>
@@ -184,8 +198,9 @@
 
   <section class="sec" id="faq" aria-labelledby="h-faq">
     <div class="wrap">
-      <span class="eyebrow">FAQ</span>
-      <h2 id="h-faq">Häufige <span class="grad">Fragen.</span></h2>
+      <div class="sec-head reveal">
+        <h2 id="h-faq">Häufige Fragen</h2>
+      </div>
       <div class="faq">
         <details><summary>Welche Rechte braucht der Bot?</summary>
           <p>Nur die, die er für seine Funktionen nutzt – nicht Administrator. Dazu zählen unter anderem Kanäle und Rollen verwalten, Nachrichten senden und verwalten, Mitglieder kicken, bannen und timeouten, das Audit-Log lesen sowie Verbinden und Sprechen für den Warteraum. Die genaue Liste siehst du in Discord, bevor du die Einladung bestätigst.</p></details>
@@ -207,11 +222,12 @@
 
   <section class="cta" aria-labelledby="h-cta">
     <div class="wrap">
-      <span class="eyebrow">Bereit?</span>
-      <h2 id="h-cta">Hol Staffora auf <span class="grad">deinen Server.</span></h2>
-      <div class="hero-actions">
-        <a class="btn btn-primary" href="#" data-invite>Bot einladen</a>
-        <a class="btn" href="/dashboard/" data-dashboard>Dashboard öffnen</a>
+      <div class="cta-panel reveal">
+        <h2 id="h-cta">Hol Staffora auf deinen Server</h2>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#" data-invite>Bot einladen</a>
+          <a class="btn" href="/dashboard/" data-dashboard>Dashboard öffnen</a>
+        </div>
       </div>
     </div>
   </section>
@@ -219,14 +235,18 @@
 
 <footer class="footer">
   <div class="wrap">
-    <span>© <span id="year">2026</span> Staffora</span>
+    <span>© <span id="year">2026</span> Staffora · Website, Dashboard und Bot. Alle Rechte vorbehalten. <a href="/impressum.html#copyright">Copyright</a></span>
     <nav aria-label="Fußzeile">
       <a href="/dashboard/" data-dashboard>Dashboard</a>
       <a href="#" data-invite>Bot einladen</a>
       <a href="#faq">FAQ</a>
       <a id="supportLink" href="#" hidden target="_blank" rel="noopener noreferrer">Support-Server</a>
+      <a href="/preise.html">Pläne</a>
+      <a href="/status/">Status</a>
+      <a href="/changelog.html">Changelog</a>
       <a href="/datenschutz.html">Datenschutz</a>
       <a href="/impressum.html">Impressum</a>
+      <a href="#cookies" data-consent-open>Cookie-Einstellungen</a>
     </nav>
   </div>
 </footer>
@@ -234,8 +254,8 @@
 
 <button class="motion-btn" id="motionBtn" type="button" aria-pressed="false" hidden>Bewegung pausieren</button>
 
-<script src="/api.js?v=auth1"></script>
-<script src="/site.js?v=scene1" type="module"></script>
+<script src="/api.js?v=ui16"></script>
+<script src="/site.js?v=ui6" type="module"></script>
 <noscript><style>.reveal{opacity:1!important;transform:none!important}</style></noscript>
 </body>
 </html>

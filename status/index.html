@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.discordapp.com https://media.discordapp.net https://staffora.apps.bot-hosting.cloud; media-src 'self' blob: https://staffora.apps.bot-hosting.cloud; font-src 'self' data:; connect-src 'self' https://staffora.apps.bot-hosting.cloud https://*.bot-hosting.cloud; base-uri 'self'; form-action 'self' https://discord.com; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Status – Staffora</title>
+<meta name="description" content="Live-Status von Staffora: Bot, Website und Datenbank mit Verfügbarkeit der letzten 90 Tage und Störungsmeldungen.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/site.css?v=ui6">
+<script src="/consent.js?v=1"></script>
+<style>
+.st-page{padding-top:118px;padding-bottom:70px}
+.st-hero{display:flex;align-items:center;gap:18px;padding:30px;border:1px solid var(--line);border-radius:22px;background:var(--surface)}
+.st-hero .big{width:18px;height:18px}
+.st-hero h1{margin:0;font:680 clamp(28px,4vw,44px)/1.05 var(--font-display);letter-spacing:-.03em}
+.st-hero p{margin:6px 0 0;color:var(--faint);font-size:14px;font-variant-numeric:tabular-nums}
+.st-hero[data-o="ok"]{border-color:rgba(34,197,94,.35)}
+.st-hero[data-o="partial"]{border-color:rgba(234,179,8,.4)}
+.st-hero[data-o="major"]{border-color:rgba(239,68,68,.45)}
+.st-hero[data-o="maintenance"]{border-color:rgba(96,165,250,.45)}
+.st-msgs{display:grid;gap:10px;margin-top:14px}
+.st-msg{padding:16px 20px;border:1px solid var(--line);border-left:3px solid var(--maint);border-radius:14px;background:var(--surface)}
+.st-msg[data-t="incident"]{border-left-color:var(--bad)}
+.st-msg[data-t="resolved"]{border-left-color:var(--ok)}
+.st-msg[data-t="info"]{border-left-color:var(--line-hi)}
+.st-msg b{display:block;font-size:16px}
+.st-msg p{margin:4px 0 0;color:var(--muted);line-height:1.55}
+.st-msg small{display:block;margin-top:6px;color:var(--faint);font-size:12.5px}
+.st-sec{margin-top:40px}
+.st-sec h2{margin:0 0 14px;font:640 20px/1.2 var(--font-display)}
+.st-comps{border:1px solid var(--line);border-radius:22px;background:var(--surface)}
+.st-comp{padding:22px 24px;border-top:1px solid var(--line)}
+.st-comp:first-child{border-top:0}
+.st-comp-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.st-comp-head b{display:flex;align-items:center;gap:10px;font-size:16px}
+.st-comp-head span{font-size:13.5px;color:var(--muted)}
+.st-comp-head span[data-s="up"]{color:#86efac}.st-comp-head span[data-s="degraded"]{color:#fde047}.st-comp-head span[data-s="down"]{color:#fca5a5}.st-comp-head span[data-s="maintenance"]{color:#93c5fd}
+.st-comp .ubars{height:36px}
+.st-comp .ubars i{cursor:default;transition:opacity .15s}
+.st-comp .ubars:hover i{opacity:.55}.st-comp .ubars i:hover{opacity:1}
+.st-axis{display:flex;justify-content:space-between;gap:10px;margin-top:8px;color:var(--faint);font-size:12.5px;font-variant-numeric:tabular-nums}
+.st-axis b{color:var(--muted);font-weight:500}
+.st-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.st-stats div{padding:18px 20px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+.st-stats b{display:block;font:650 28px/1.1 var(--font-display);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.st-stats small{color:var(--faint);font-size:13px}
+.st-legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:14px;color:var(--faint);font-size:13px}
+.st-legend span{display:inline-flex;align-items:center;gap:7px}
+.st-legend i{width:10px;height:10px;border-radius:2px;display:inline-block}
+.st-events{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:22px;background:var(--surface)}
+.st-events li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:baseline;padding:14px 22px;border-top:1px solid var(--line)}
+.st-events li:first-child{border-top:0}
+.st-events li .dot{transform:translateY(-1px)}
+.st-events b{font-weight:600}
+.st-events p{margin:2px 0 0;color:var(--muted);font-size:14px}
+.st-events time{color:var(--faint);font-size:12.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.st-empty{padding:22px;color:var(--muted)}
+.tip{position:fixed;z-index:80;pointer-events:none;padding:8px 10px;border-radius:10px;background:#18181b;border:1px solid var(--line-hi);font-size:12.5px;color:var(--text);white-space:nowrap;transform:translate(-50%,-110%)}
+@media (max-width:760px){.st-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.st-hero{padding:22px}.st-comp{padding:18px}.st-events li{grid-template-columns:auto minmax(0,1fr);}.st-events time{grid-column:2}}
+</style>
+</head>
+<body>
+<div class="sky" aria-hidden="true"></div>
+<div class="page">
+<header class="nav">
+  <a class="brand" href="/" aria-label="Staffora – Startseite"><span class="brand-mark" aria-hidden="true">S</span><span>Staffora</span></a>
+  <div class="nav-actions"><a class="btn btn-sm" href="/">Startseite</a><a class="btn btn-sm" href="/changelog.html">Changelog</a></div>
+</header>
+<main class="wrap st-page" id="main">
+  <section class="st-hero" id="stHero" aria-live="polite">
+    <i class="dot big" id="stDot"></i>
+    <div><h1 id="stTitle">Status wird geladen …</h1><p id="stAgo">Aktualisiert sich automatisch</p></div>
+  </section>
+  <div class="st-msgs" id="stMsgs"></div>
+
+  <section class="st-sec" aria-labelledby="h-comp">
+    <h2 id="h-comp">Systeme</h2>
+    <div class="st-comps" id="stComps"></div>
+    <div class="st-legend" aria-label="Legende">
+      <span><i style="background:var(--ok)"></i>Ohne Störung</span>
+      <span><i style="background:var(--warn)"></i>Eingeschränkt</span>
+      <span><i style="background:var(--bad)"></i>Ausfall</span>
+      <span><i style="background:var(--none)"></i>Keine Daten</span>
+    </div>
+  </section>
+
+  <section class="st-sec" aria-labelledby="h-num">
+    <h2 id="h-num">Zahlen</h2>
+    <div class="st-stats" id="stStats"></div>
+  </section>
+
+  <section class="st-sec" aria-labelledby="h-ev">
+    <h2 id="h-ev">Verlauf</h2>
+    <ul class="st-events" id="stEvents"><li class="st-empty">Wird geladen …</li></ul>
+  </section>
+</main>
+<footer class="footer"><div class="wrap"><span>© <span id="year">2026</span> Staffora · Website, Dashboard und Bot. Alle Rechte vorbehalten. <a href="/impressum.html#copyright">Copyright</a></span><nav aria-label="Fußzeile"><a href="/">Startseite</a><a href="/changelog.html">Changelog</a><a href="/datenschutz.html">Datenschutz</a><a href="/impressum.html">Impressum</a><a href="/datenschutz.html#cookies" data-consent-open>Cookie-Einstellungen</a></nav></div></footer>
+</div>
+<div class="tip" id="tip" hidden></div>
+<script src="/api.js?v=ui16"></script>
+<script src="/status/status.js?v=1"></script>
+<script src="/legal.js"></script>
+</body>
+</html>

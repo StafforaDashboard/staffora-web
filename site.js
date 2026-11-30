@@ -1,4 +1,4 @@
-/* Staffora – Startseite: Konfiguration laden, Links setzen, Karussell, 3D-Hintergrund starten.
+/* Staffora – Startseite: Konfiguration laden, Links setzen, Karussell, Sternenhintergrund starten.
  * Es wird nichts erfunden: Zahlen und Server erscheinen nur, wenn der Bot sie wirklich liefert. */
 import { startScene, deviceProfile } from './scene.js';
 
@@ -18,7 +18,10 @@ export function safeHttps(u) {
 }
 /** Symbole nur von Discord oder der eigenen Seite */
 export function safeIcon(u) {
-  try { const x = new URL(String(u || ''), location.href); return x.protocol === 'https:' && (x.hostname === 'cdn.discordapp.com' || x.hostname === location.hostname) ? x.toString() : ''; } catch (_) { return ''; }
+  let out = '';
+  try { const x = new URL(String(u || ''), location.href); out = x.protocol === 'https:' && (x.hostname === 'cdn.discordapp.com' || x.hostname === location.hostname) ? x.toString() : ''; } catch (_) { return ''; }
+  // Discord-Bilder nur mit Einwilligung (consent.js)
+  return typeof window !== 'undefined' && window.StafforaConsent ? window.StafforaConsent.img(out) : out;
 }
 
 async function getJSON(url, ms) {
@@ -59,11 +62,28 @@ burger.addEventListener('click', () => { const open = links.classList.toggle('op
 links.addEventListener('click', (e) => { if (e.target.closest('a')) { links.classList.remove('open'); burger.setAttribute('aria-expanded', 'false'); } });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { links.classList.remove('open'); burger.setAttribute('aria-expanded', 'false'); } });
 
-/* Einblenden beim Scrollen */
+/* Einblenden beim Scrollen: sanft und nur einmal. Danach wird die Klasse entfernt, damit Hover-Effekte der Karten greifen. */
+function revealDone(el) { el.classList.remove('reveal', 'in'); el.style.removeProperty('--d'); }
 if (motionOn && 'IntersectionObserver' in window) {
-  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.12 });
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return;
+    const el = e.target; el.classList.add('in'); io.unobserve(el);
+    const wait = 700 + (parseFloat(getComputedStyle(el).transitionDelay) || 0) * 1000;
+    setTimeout(() => revealDone(el), wait);
+  }), { threshold: 0.12 });
   $$('.reveal').forEach((el) => io.observe(el));
-} else { $$('.reveal').forEach((el) => el.classList.add('in')); }
+} else { $$('.reveal').forEach((el) => revealDone(el)); }
+
+/* Lichtreflex auf den Feature-Karten: folgt dem Mauszeiger (nur Geräte mit Maus, nur mit Bewegung) */
+if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  document.addEventListener('pointermove', (e) => {
+    if (!motionOn || !e.target.closest) return;
+    const card = e.target.closest('.feature'); if (!card) return;
+    const r = card.getBoundingClientRect();
+    card.style.setProperty('--mx', Math.round(e.clientX - r.left) + 'px');
+    card.style.setProperty('--my', Math.round(e.clientY - r.top) + 'px');
+  }, { passive: true });
+}
 
 /* Echte Zahl: nur anzeigen, wenn der Bot antwortet */
 if (API) {
@@ -74,6 +94,26 @@ if (API) {
     }
   });
 }
+
+/* Pläne und neueste Version (vom Bot) */
+(async function teasers() {
+  if (!API) return;
+  const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const md = (t) => esc(t).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>');
+  const [plans, log] = await Promise.all([getJSON(API + '/api/billing/plans', 6000), getJSON(API + '/api/public/changelog', 6000)]);
+  if (plans && plans.plans) {
+    $('#planMini').innerHTML = plans.plans.map((p) => '<div><b>' + esc(p.name) + '</b><span>' + esc(p.id === 'free' ? '0 €' : p.apply ? 'Anfrage' : String(p.price || '–').replace(' / Monat', '')) + '</span><small>' +
+      esc(p.id === 'free' ? 'Alle Module' : p.apply ? 'Auf Discord beantragen' : plans.salesOpen === false ? 'Bald verfügbar' : 'pro Monat') + '</small></div>').join('');
+  }
+  const v = log && log.versions && log.versions[0];
+  if (v) {
+    $('#logVer').textContent = v.version;
+    $('#logTitle').innerHTML = md(v.title || '');
+    const items = [].concat(...(v.sections || []).map((x) => x.items)).slice(0, 4);
+    const short = (i) => { const m = /^\*\*([^*]+?):?\*\*/.exec(i); if (m) return m[1]; const t = i.replace(/\*\*/g, ''); return t.length > 100 ? t.slice(0, 98) + ' …' : t; };
+    $('#logItems').innerHTML = items.map((i) => '<li>' + md(short(i)) + '</li>').join('');
+  } else { $('#logTitle').textContent = 'Changelog gerade nicht abrufbar.'; }
+})();
 
 /* Upcore: nur echte Angaben aus site-config.json */
 (function upcore() {
@@ -169,7 +209,7 @@ function layoutMode() { const flat = !motionOn || narrow.matches; wrap.classList
 narrow.addEventListener && narrow.addEventListener('change', layoutMode);
 layoutMode(); paint(); restart();
 
-/* 3D-Hintergrund */
+/* Sternenhintergrund */
 const canvas = $('#scene');
 const motionBtn = $('#motionBtn');
 let scene = null;
@@ -181,8 +221,7 @@ function syncMotionBtn() {
 try {
   scene = await startScene(canvas, { motion: motionOn });
 } catch (_) { scene = { supported: false }; }
-if (!scene.supported) { root.classList.add('no-webgl'); canvas.remove(); }
-else root.classList.add('webgl');
+if (!scene.supported) canvas.remove();
 syncMotionBtn();
 motionBtn.addEventListener('click', () => {
   motionOn = !motionOn; store('staffora_motion', motionOn ? 'on' : 'off');

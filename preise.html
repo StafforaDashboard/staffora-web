@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.discordapp.com https://media.discordapp.net https://staffora.apps.bot-hosting.cloud; media-src 'self' blob: https://staffora.apps.bot-hosting.cloud; font-src 'self' data:; connect-src 'self' https://staffora.apps.bot-hosting.cloud https://*.bot-hosting.cloud; base-uri 'self'; form-action 'self' https://discord.com; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pläne – Staffora</title>
+<meta name="description" content="Staffora Free, Premium, Custom Bot und Partner im Vergleich.">
+<meta name="theme-color" content="#06060c">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/site.css?v=ui4">
+<script src="/consent.js?v=1"></script>
+<style>
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px;margin:28px 0}
+.plan{display:flex;flex-direction:column;gap:12px;padding:22px;border-radius:20px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.09)}
+.plan.pop{border-color:rgba(124,104,255,.6);background:rgba(124,104,255,.07)}
+.plan h2{margin:0;font-size:20px}
+.plan .price{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums}
+.plan ul{margin:0;padding-left:18px;line-height:1.6;opacity:.85;flex:1}
+.plan .btn{width:100%;justify-content:center}
+.plan .btn.soon{opacity:.7;cursor:not-allowed;pointer-events:none}
+.plan .note{font-size:13px;opacity:.7}
+.pay{opacity:.8;line-height:1.6;max-width:70ch}
+</style>
+</head>
+<body>
+<div class="sky" aria-hidden="true"></div>
+<div class="page">
+<header class="nav">
+  <a class="brand" href="/" aria-label="Staffora – Startseite"><span class="brand-mark" aria-hidden="true">S</span><span>Staffora</span></a>
+  <div class="nav-actions"><a class="btn btn-sm" href="/dashboard/">Dashboard</a></div>
+</header>
+<main class="wrap">
+  <span class="eyebrow">Pläne</span>
+  <h1>Staffora für jeden Server</h1>
+  <p class="pay">Alle Module sind kostenlos. Premium schaltet das eigene Bot-Profil für deinen Server frei, mit Custom Bot läuft Staffora unter deinem eigenen Bot. Partner gibt es nur auf Anfrage.</p>
+  <div class="plans" id="plans">
+    <article class="plan"><h2>Free</h2><div class="price">0 €</div><ul><li>Alle Module</li><li>Dashboard</li><li>Staffora-Bilder</li></ul><a class="btn" href="/dashboard/">Loslegen</a></article>
+    <article class="plan pop"><h2>Premium</h2><div class="price">4,99 € / Monat</div><ul><li>Alles aus Free</li><li>Eigenes Bot-Profil pro Server</li><li>Mit Staffora-Branding</li></ul><span class="btn soon" aria-disabled="true">Bald verfügbar</span></article>
+    <article class="plan"><h2>Custom Bot</h2><div class="price">6,99 € / Monat</div><ul><li>Alles aus Premium</li><li>Eigener Bot, bei uns gehostet</li><li>Ohne Staffora-Branding</li></ul><span class="btn soon" aria-disabled="true">Bald verfügbar</span></article>
+    <article class="plan"><h2>Partner</h2><div class="price">auf Anfrage</div><ul><li>Alles aus Premium und Custom Bot</li></ul><span class="note">Nur auf Discord beantragen</span></article>
+  </div>
+  <p class="pay">Bezahlt wird als Abo direkt in Discord oder über die Website. Kündigen kannst du jederzeit zum Ende des Abrechnungszeitraums – in Discord unter „Abos“, bei Website-Käufen im Dashboard unter „Plan &amp; Premium → Abo verwalten“.</p>
+</main>
+<footer class="footer"><div class="wrap"><span>© <span id="year">2026</span> Staffora · Website, Dashboard und Bot. Alle Rechte vorbehalten. <a href="/impressum.html#copyright">Copyright</a></span><nav aria-label="Fußzeile"><a href="/">Startseite</a><a href="/datenschutz.html">Datenschutz</a><a href="/impressum.html">Impressum</a><a href="/datenschutz.html#cookies" data-consent-open>Cookie-Einstellungen</a></nav></div></footer>
+</div>
+<script src="/api.js?v=ui16"></script>
+<script src="/preise.js?v=3"></script>
+<script src="/legal.js"></script>
+</body>
+</html>
