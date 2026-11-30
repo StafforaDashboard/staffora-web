@@ -423,6 +423,10 @@
     $('sysPanelOn').checked = !!p.enabled;
     var hk = v.hooks || {};
     $('sysHooks').innerHTML = '<span class="chip ' + (hk.changelog ? 'ok">Changelog-Webhook eingetragen' : 'warn">Kein Changelog-Webhook') + '</span> <span class="chip ' + (hk.copyright ? 'ok">Copyright-Webhook eingetragen' : 'warn">Kein Copyright-Webhook') + '</span>';
+    var iv = v.invite || {}, iw = iv.webhook || {};
+    $('sysInvInfo').innerHTML = iw.set
+      ? '<span class="chip ok">Eingetragen</span> ' + esc(iw.name || 'Webhook') + (iw.channelId ? ' in Kanal <span class="mono">' + esc(iw.channelId) + '</span>' : '') + (iv.lastSentAt ? ', zuletzt gesendet ' + esc(fmtDate(iv.lastSentAt)) : '') + (iv.lastError ? ' <span class="chip bad">' + esc(iv.lastError) + '</span>' : '') + (iv.ready ? '' : ' <span class="chip warn">Bot-ID fehlt (DISCORD_CLIENT_ID)</span>')
+      : '<span class="chip warn">Kein Webhook</span> In Discord: Kanal-Einstellungen → Integrationen → Webhooks → Neuer Webhook → Adresse kopieren.';
     $('sysInterval').value = String(p.intervalMin || 5);
     $('sysSite').value = v.siteUrlCustom || '';
     $('sysSite').placeholder = v.siteUrl || 'https://staffora.info';
@@ -484,6 +488,24 @@
       var b = this; busy(b, true); $('sysPanelOut').textContent = '';
       S.staffSystemPanelSend().then(function (r) { busy(b, false); toast(r.mode === 'embed' ? 'Panel gesendet (einfache Darstellung)' : 'Panel gesendet'); paintSystem(r.view); })
         .catch(function (e) { busy(b, false); $('sysPanelOut').textContent = (e && e.message) || 'Fehlgeschlagen'; toast((e && e.message) || 'Fehlgeschlagen', true); });
+    };
+    $('sysInvSave').onclick = function () {
+      var b = this, url = $('sysInvHook').value.trim();
+      if (!url) { toast('Webhook-Adresse eintragen', true); return; }
+      busy(b, true);
+      S.staffSystemInviteWebhook(url).then(function (r) { busy(b, false); $('sysInvHook').value = ''; toast('Webhook gespeichert'); paintSystem(r.view); }).catch(sysFail(b));
+    };
+    $('sysInvDel').onclick = function () {
+      var b = this;
+      ask({ title: 'Einlade-Webhook entfernen?', text: 'Das Panel kann nicht mehr gesendet werden. Die Nachricht in Discord bleibt stehen.', ok: 'Entfernen', danger: true }).then(function (yes) {
+        if (!yes) return; busy(b, true);
+        S.staffSystemInviteWebhook('').then(function (r) { busy(b, false); toast('Webhook entfernt'); paintSystem(r.view); }).catch(sysFail(b));
+      });
+    };
+    $('sysInvSend').onclick = function () {
+      var b = this; busy(b, true); $('sysInvOut').textContent = '';
+      S.staffSystemInviteSend().then(function (r) { busy(b, false); toast(r.mode === 'embed' ? 'Panel gesendet (einfache Darstellung)' : 'Panel gesendet'); paintSystem(r.view); })
+        .catch(function (e) { busy(b, false); $('sysInvOut').textContent = (e && e.message) || 'Fehlgeschlagen'; toast((e && e.message) || 'Fehlgeschlagen', true); });
     };
     $('sysLogSend').onclick = function () {
       var b = this; busy(b, true);

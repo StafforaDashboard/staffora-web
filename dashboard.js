@@ -39,7 +39,7 @@ function paintWebhookCard() {
 
 const C=[
 ['home','Dashboard','Server, Module und Aktivität'],
-['ranglaufbahn','Ranglaufbahn','Gruppen, Rollen & Permissions'],
+['ranglaufbahn','Ranglaufbahn','Laufbahnen & Rechtegruppen'],
 ['embeds','Embeds','Nachrichten im Staffora-Layout'],
 ['teamsperre','Teamsperre','Bewerbungen sperren'],
 ['testphase','Testphase','Erinnerungen und Rolle danach'],
@@ -54,6 +54,8 @@ const C=[
 ['einladungen','Einladungen','Wer hat wen eingeladen'],
 ['starboard','Starboard','Beliebte Nachrichten sammeln'],
 ['youtube','YouTube','Neue Videos automatisch posten'],
+['spiele','Spiele','Zahlenspiel, Tic-Tac-Toe und mehr'],
+['social','Social-Media','Live-Pings und neue Beiträge'],
 ['allgemein','Allgemein','Sprache und Grunddaten'],
 ['module','Module','Alle Module einzeln an/aus'],
 ['tickets','Tickets','Ticket-Arten, Panel, Fragen, Rechte'],
@@ -114,7 +116,7 @@ const NAV=[
   ['Moderation','shield',['moderation','records','automod','honeypot','icmod']],
   ['Roleplay','flag',['rp','factions','houses','icnames','ausweis','fly','dizzy','ic']],
   ['Unban','ban',['sanktionen','unban']],
-  ['Community','chat',['verify','suggest','giveaway','partner','privatvc','serverstats','geburtstage','einladungen','starboard','youtube']]
+  ['Community','chat',['verify','suggest','giveaway','partner','privatvc','serverstats','geburtstage','einladungen','starboard','youtube','social','spiele']]
 ]],
 ['Verwaltung', [['staffteam','Staffora Team'],['Premium','zap',['premium','botprofil','custombot']],['Servereinstellungen','sliders',['logview','logs','security','zugriff']]]]
 ];
@@ -199,6 +201,16 @@ privatvc:[
 ],
 serverstats:[
   S('Modul','Sprachkanäle, deren Name eine Zahl zeigt – zum Beispiel Mitglieder oder offene Tickets. Beitreten kann niemand. Discord erlaubt nur wenige Umbenennungen, deshalb aktualisieren sich die Zahlen höchstens alle 5 Minuten.',['Server-Statistik'])
+],
+social:[
+  S('Modul','Der Bot prüft Twitch und YouTube alle 2 Minuten auf Live-Streams und Feeds alle 10 Minuten auf neue Beiträge. Gepostet wird nur Neues, nie Altes.',['Social-Media']),
+  K('Benachrichtigungen','Je Eintrag eine Quelle mit Discord-Kanal, Ping-Rolle und Text.','socialFeeds')
+],
+spiele:[
+  S('Modul','Mitglieder spielen mit /spiel: Zahlenspiel im Kanal, Tic-Tac-Toe und Schere, Stein, Papier gegen andere, Würfel und Münze. Spielstände laufen nur kurz im Speicher und enden von selbst.',['Spiele']),
+  S('Spiele','Jedes Spiel lässt sich einzeln abschalten.',['Zahlenspiel','Tic-Tac-Toe','Schere, Stein, Papier','Würfel & Münze']),
+  F('Zahlenspiel','Die gesuchte Zahl liegt zwischen 1 und diesem Wert. Wer beim Start keinen Wert angibt, bekommt diesen.',['Zahlenspiel Maximum|100']),
+  F('Kanal','Leer = Spiele laufen in jedem Kanal. Mit Auswahl nur dort.',['Spiele-Kanal||select'])
 ],
 geburtstage:[
   S('Modul','Mitglieder tragen mit /geburtstag setzen ihren Geburtstag ein. Am Tag gratuliert der Bot einmal zur eingestellten Uhrzeit (Zeitzone unter Allgemein) und gibt bis zum Folgetag die Rolle.',['Geburtstage']),
@@ -502,6 +514,7 @@ const KEY_MAP = {
   "Teamsperre-Rolle":"teamsperreRoleId","Teamsperre-Log":"teamsperreLogChannelId",
   "Testphase-Rolle":"testphaseRoleId","Rolle nach Testphase":"testphasePassRoleId","Testphase Dauer (Tage)":"testphaseDays","Testphase Erinnerungen (Tage)":"testphaseReminderDays","Testphase Auto-Pass":"testphaseAutoPass","Testphase-Log":"testphaseLogChannelId","Testphase-Erinnerungs-Kanal":"testphaseNotifyChannelId","Testphase Manager":"testphaseManagerRoleIds",
   "Temp-Log":"tempRoleLogChannelId","Embed-Titel":"embedTitle","Embed-Text":"embedText","Embed-Farbe":"embedColor","Embed-Kanal":"embedChannelId",
+  "Zahlenspiel":"gamesNumberOn","Tic-Tac-Toe":"gamesTttOn","Schere, Stein, Papier":"gamesRpsOn","Würfel & Münze":"gamesDiceOn","Zahlenspiel Maximum":"gamesNumberMax","Spiele-Kanal":"gamesChannelId",
   "Honeypot-Kanal":"honeypotChannelId","Honeypot Strafe":"honeypotStrafe","Honeypot Timeout Minuten":"honeypotTimeoutMin","Honeypot DM":"honeypotDm","Honeypot-Log":"honeypotLogChannelId","Honeypot Ausnahme-Rolle":"honeypotIgnoreRoleIds",
   "Auswahl-Panel-Kanal":"rolePanelChannelId","Rollen-Panel Titel":"rolePanelTitle","Rollen-Panel Text":"rolePanelText","Rollen-Panel Modus":"rolePanelModus","Rollen-Panel Rollen":"rolePanelRoleIds","Alle sicheren Rollen merken":"permRolesAll","Perm-Rollen Rollen":"permRoleIds","Perm-Rollen merken (Tage)":"permRolesDays","Perm-Rollen-Log":"permRolesLogChannelId","Privat-VC Beitritts-Voice":"pvHubChannelId","Privat-VC Kategorie":"pvCategoryId","Privat-VC Name":"pvName","Privat-VC Wartebereich-Name":"pvWaitName","Privat-VC Bitrate (kbps)":"pvBitrate","Privat-VC Zugriff":"pvAccessRoleIds","Team-Dashboard Zugriff":"teamDashRoleIds","Geburtstags-Kanal":"bdayChannelId","Geburtstags-Rolle":"bdayRoleId","Geburtstags-Nachricht":"bdayMessage","Geburtstags-Uhrzeit":"bdayHour","Einladungs-Log":"inviteLogChannelId","Einladungs-Nachricht":"inviteMessage","Starboard-Kanal":"starboardChannelId","Starboard-Emoji":"starboardEmoji","Starboard-Mindestanzahl":"starboardMin","Eigene Sterne zählen":"starboardSelf",
 
@@ -611,7 +624,7 @@ const KEY_MAP = {
 
 const MODULE_MAP = {
   "Embeds & Say":"embedBuilder","Status & RP":"statusPanel",
-  "Häuser":"houses","IC-Namen":"icNames","Teamsperre":"teamsperre","Testphase":"testphase","Temp-Rollen":"tempRoles","Honeypot":"honeypot","Rollen-Panel":"rolePanel","Perm-Rollen":"permRoles","Private Sprachkanäle":"privateVoice","Server-Statistik":"statChannels","Team-Dashboard":"teamDashboard","Geburtstage":"birthdays","Einladungs-Tracking":"inviteTracker","Starboard":"starboard","YouTube-Benachrichtigungen":"youtube",
+  "Spiele":"games","Social-Media":"social","Häuser":"houses","IC-Namen":"icNames","Teamsperre":"teamsperre","Testphase":"testphase","Temp-Rollen":"tempRoles","Honeypot":"honeypot","Rollen-Panel":"rolePanel","Perm-Rollen":"permRoles","Private Sprachkanäle":"privateVoice","Server-Statistik":"statChannels","Team-Dashboard":"teamDashboard","Geburtstage":"birthdays","Einladungs-Tracking":"inviteTracker","Starboard":"starboard","YouTube-Benachrichtigungen":"youtube",
   "Tickets":"tickets","Warteraum":"warteraum","Admin Call":"adminCall","Büros":"offices","Duty":"duty",
   "Bewerbungen":"applications","Teamverwaltung":"team","Security":"security","AutoMod":"automod","XP":"xp",
   "Verify":"verify","Welcome/Leave":"welcomeLeave","Audit-Log":"auditLog","Partner":"partner","Fraktionen":"factions","Ausweis":"ausweis","Fly & Nametag":"flyNametag","Sticky":"sticky",
@@ -749,7 +762,7 @@ const NAV_PATH = {
   key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/>'
 };
 const NAV_ICON = {
-  home:'home', ranglaufbahn:'trend', embeds:'layout', teamsperre:'pause', testphase:'flask', temprollen:'hourglass', autoroles:'users', complaints:'flag', logview:'book', honeypot:'drop', rollenpanel:'tag', permrollen:'key', privatvc:'mic', serverstats:'trend', medien:'palette', zugriff:'lock', botprofil:'idcard', teamdash:'users', premium:'zap', custombot:'terminal', geburtstage:'calendar', einladungen:'link', starboard:'chat', youtube:'bell',
+  home:'home', ranglaufbahn:'trend', embeds:'layout', teamsperre:'pause', testphase:'flask', temprollen:'hourglass', autoroles:'users', complaints:'flag', logview:'book', honeypot:'drop', rollenpanel:'tag', permrollen:'key', privatvc:'mic', serverstats:'trend', medien:'palette', zugriff:'lock', botprofil:'idcard', teamdash:'users', premium:'zap', custombot:'terminal', geburtstage:'calendar', spiele:'zap', social:'bell', einladungen:'link', starboard:'chat', youtube:'bell',
   allgemein:'sliders', module:'grid', tickets:'ticket', warteraum:'headset', admincall:'bell', offices:'building', applications:'clipboard', teamlist:'list',
   team:'users', duty:'clock', abmeldung:'calendar', feedback:'chat', tasks:'checks', database:'database', factions:'flag', houses:'home', icnames:'idcard',
   moderation:'shield', sanktionen:'ban', records:'book', automod:'filter', security:'lock', welcome:'heart', verify:'verify', interview:'mic', suggest:'bulb', giveaway:'gift', xp:'zap',
@@ -1057,6 +1070,27 @@ const COLL = {
         { k: 'channelId', label: 'Kanal', type: 'channel', kind: 'text' },
         { k: 'roleId', label: 'Ping-Rolle', hint: 'Optional, die erste gewählte Rolle wird erwähnt', type: 'roles', kind: 'role' },
         { k: 'message', label: 'Text', type: 'area', max: 1500, rows: 4 }
+      ] }
+    ]
+  },
+  socialFeeds: {
+    noun: 'Benachrichtigung', plural: 'Benachrichtigungen', create: 'Benachrichtigung hinzufügen', max: 20,
+    name: (r) => r.name || 'Benachrichtigung',
+    meta: (r) => ({ twitch: 'Twitch live', youtubelive: 'YouTube live', rss: 'Neuer Beitrag' }[r.type || 'twitch'] || 'Twitch live') + ' · ' + (r.channelId ? '#' + (collChan(r.channelId) || 'Kanal') : 'Noch kein Kanal') + ((r.roleId || []).length ? ' · mit Ping' : ''),
+    make: () => ({ id: collNewId('so'), name: 'Neue Benachrichtigung', type: 'twitch', twitch: '', youtube: '', feedUrl: '', channelId: '', roleId: [], message: '' }),
+    sections: [
+      { title: 'Quelle', desc: 'Beim ersten Abruf merkt sich der Bot nur den aktuellen Stand und pingt nichts Altes.', fields: [
+        { k: 'name', label: 'Name', hint: 'Steht auch im Ping als %NAME%', type: 'text', max: 50 },
+        { k: 'type', label: 'Art', type: 'choice', def: 'twitch', options: [['twitch', 'Twitch: Live-Stream'], ['youtubelive', 'YouTube: Live-Stream'], ['rss', 'Neuer Beitrag (RSS/Atom)']] },
+        { k: 'twitch', label: 'Twitch-Kanal', hint: 'Name oder Link, z. B. twitch.tv/name', type: 'text', max: 100, showIf: ['type', ['twitch']] },
+        { k: 'twitchNote', type: 'note', text: 'Twitch braucht TWITCH_CLIENT_ID und TWITCH_CLIENT_SECRET in den geheimen Variablen des Bots.', showIf: ['type', ['twitch']] },
+        { k: 'youtube', label: 'YouTube-Kanal', hint: 'Link, @Handle oder Kanal-ID', type: 'text', max: 200, showIf: ['type', ['youtubelive']] },
+        { k: 'feedUrl', label: 'Feed-Adresse', hint: 'Öffentliche https-Adresse eines RSS- oder Atom-Feeds (Blog, Mastodon, Bluesky, Reddit …)', type: 'text', max: 500, showIf: ['type', ['rss']] }
+      ] },
+      { title: 'Discord', desc: 'Platzhalter: %NAME%, %TITLE%, %URL%, %ROLE% (Ping-Rolle). Bei Twitch zusätzlich %GAME% und %VIEWERS%. Leer = Standardtext.', fields: [
+        { k: 'channelId', label: 'Kanal', type: 'channel', kind: 'text' },
+        { k: 'roleId', label: 'Ping-Rolle', hint: 'Optional, die erste gewählte Rolle wird erwähnt', type: 'roles', kind: 'role' },
+        { k: 'message', label: 'Text', hint: 'Leer = Standardtext', type: 'area', max: 1500, rows: 4 }
       ] }
     ]
   },
@@ -1373,6 +1407,11 @@ function collectionGridHtml(collId) {
 }
 
 function collFieldHtml(f, row) {
+  const html = collFieldHtml0(f, row);
+  if (!f.showIf || !html) return html;
+  return html.replace(/^<(label|div|p)\b/, '<$1 data-cshow="' + escapeHtml(f.showIf[0] + '|' + [].concat(f.showIf[1]).join(',')) + '"');
+}
+function collFieldHtml0(f, row) {
   const k = escapeHtml(f.k);
   const lab = escapeHtml(f.label || '');
   const v = row[f.k];
@@ -1530,6 +1569,17 @@ function wireCollection(panel, catId) {
     };
   }
 
+  // Felder, die nur bei passender Auswahl einer anderen Option gebraucht werden, ein- bzw. ausblenden
+  const paintShow = () => panel.querySelectorAll('[data-cshow]').forEach(el => {
+    const [ck, vals] = el.dataset.cshow.split('|');
+    const cur = row[ck] == null || row[ck] === '' ? ((collFindField(def, ck) || {}).def ?? '') : row[ck];
+    const show = vals.split(',').includes(String(cur));
+    const was = el.classList.contains('sif-hide');
+    if (show === !was) return;
+    el.classList.toggle('sif-hide', !show);
+    if (show) { el.classList.remove('sif-in'); void el.offsetWidth; el.classList.add('sif-in'); }
+  });
+  paintShow();
   panel.querySelectorAll('[data-f]').forEach(el => {
     const k = el.dataset.f;
     const f = collFindField(def, k) || {};
@@ -1563,6 +1613,7 @@ function wireCollection(panel, catId) {
         const cr = document.getElementById('crumbPage'); const cc = C.find(x => x[0] === catId);
         if (cr && cc) cr.textContent = cc[1] + ' / ' + def.name(row);
       }
+      paintShow();
       touch();
     };
     el.oninput = handler;
@@ -1583,6 +1634,64 @@ function wireCollection(panel, catId) {
 function rowHint(label){
   const t = window.StafforaHints ? window.StafforaHints.get(label) : '';
   return t ? `<small class="sr-desc">${escapeHtml(t)}</small>` : '';
+}
+/* ---- Bedingte Optionen: ein Feld erscheint nur, wenn die Option, die es braucht, passend gewählt ist ---- */
+const SHOW_IF = {
+  'Honeypot Timeout Minuten': ['Honeypot Strafe', 'Timeout'],
+  'Zahlenspiel Maximum': ['Zahlenspiel', 'An'],
+  'Ghost-Ping im Kanal melden': ['Ghost-Ping-Schutz aktiv', 'An'], 'Ghost-Ping im Security-Log melden': ['Ghost-Ping-Schutz aktiv', 'An'],
+  'Ghost-Ping Zeitfenster Sekunden': ['Ghost-Ping-Schutz aktiv', 'An'], 'Ghost-Ping Aktion': ['Ghost-Ping-Schutz aktiv', 'An'], 'Ghost-Ping Limit': ['Ghost-Ping-Schutz aktiv', 'An'],
+  'Auto-Rolle: Bots überspringen': ['Auto-Rollen aktiv', 'An'], 'Auto-Rolle Verzögerung (Sekunden)': ['Auto-Rollen aktiv', 'An'],
+  'Musik wiederholen': ['Warteraum-Musik', 'An'], 'Musik-Preset': ['Warteraum-Musik', 'An'],
+  'Suggest Thread nach Entscheidung löschen': ['Suggest Diskussions-Thread', 'An'],
+  'XP Auswertungs-Kanal': ['XP Auto-Uprank', 'An'], 'XP Level-Up Kanal': ['XP Level-Up Nachrichten', 'An'],
+  'Welcome-Kanal': ['Welcome-Nachricht aktiv', 'An'], 'Welcome Titel': ['Welcome-Nachricht aktiv', 'An'], 'Welcome Text': ['Welcome-Nachricht aktiv', 'An'], 'Welcome Ping': ['Welcome-Nachricht aktiv', 'An'],
+  'Leave-Kanal': ['Leave-Nachricht aktiv', 'An'], 'Leave Titel': ['Leave-Nachricht aktiv', 'An'], 'Leave Text': ['Leave-Nachricht aktiv', 'An'],
+  'Ausweis Request-Kanal': ['Antrag erforderlich', 'An'],
+  'Nur bei aktivem Ban': ['Appeals aktiv', 'An'],
+  'Beschwerde-Kanal': ['Beschwerden aktiv', 'An'], 'Beschwerde-Panel-Titel': ['Beschwerden aktiv', 'An'], 'Beschwerde-Panel-Text': ['Beschwerden aktiv', 'An'], 'Beschwerde-Kategorie': ['Beschwerden aktiv', 'An'],
+  'RP Ping-Rolle (Start)': ['RP Ping aktiv', 'An'], 'RP Ping-Rolle (Stopp)': ['RP Ping aktiv', 'An']
+};
+function sifAttr(label){
+  const r = SHOW_IF[label];
+  return r ? ' data-showif="' + escapeHtml(r[0] + '|' + r[1]) + '"' : '';
+}
+function sifControllerValue(panel, ctrl){
+  const esc = (v) => String(v).replace(/["\\]/g, '\\$&');
+  const sw = panel.querySelector('.toggle[data-label="' + esc(ctrl) + '"]');
+  if (sw) return sw.classList.contains('on') ? 'An' : 'Aus';
+  const sel = panel.querySelector('select[data-label="' + esc(ctrl) + '"]');
+  if (sel) return sel.value;
+  return null; // Steuer-Option nicht auf dieser Seite → Feld bleibt sichtbar
+}
+function applyShowIf(panel){
+  if (!panel) return;
+  const rows = panel.querySelectorAll('[data-showif]');
+  rows.forEach(el => {
+    const [ctrl, want] = el.dataset.showif.split('|');
+    const cur = sifControllerValue(panel, ctrl);
+    const show = cur === null || String(cur).toLowerCase() === String(want).toLowerCase();
+    const was = el.classList.contains('sif-hide');
+    if (show === !was) return;
+    el.classList.toggle('sif-hide', !show);
+    if (show) { el.classList.remove('sif-in'); void el.offsetWidth; el.classList.add('sif-in'); }
+  });
+  // Karten, in denen nur noch Ausgeblendetes übrig ist, ganz ausblenden
+  if (rows.length) panel.querySelectorAll('.settings-card').forEach(card => {
+    const kids = card.querySelectorAll('.setting-row, .role-btn');
+    if (!kids.length || !card.querySelector('[data-showif]')) return;
+    const all = [...kids].every(k => k.classList.contains('sif-hide'));
+    card.classList.toggle('sif-hide', all);
+  });
+}
+function wireShowIf(panel){
+  if (!panel) return;
+  applyShowIf(panel);
+  if (panel.dataset.sifWired) return;
+  panel.dataset.sifWired = '1';
+  const later = () => setTimeout(() => applyShowIf(panel), 0); // erst nach dem eigentlichen Klick-/Änderungs-Handler
+  panel.addEventListener('change', later);
+  panel.addEventListener('click', e => { if (e.target.closest && e.target.closest('.toggle')) later(); });
 }
 function renderCard([title,desc,type,items]){
   let body='';
@@ -1642,14 +1751,14 @@ function renderCard([title,desc,type,items]){
       } else {
         control = `<input data-key="${escapeHtml(key)}" data-label="${escapeHtml(label)}" value="${escapeHtml(val)}" placeholder="${escapeHtml(def)}">`;
       }
-      return `<label class="setting-row"><span>${escapeHtml(label)}${rowHint(label)}</span>${control}</label>`;
+      return `<label class="setting-row"${sifAttr(label)}><span>${escapeHtml(label)}${rowHint(label)}</span>${control}</label>`;
     }).join('');
   }
   if(type==='switches'){
     body = items.map(label=>{
       const modKey = MODULE_MAP[label] || KEY_MAP[label] || '';
       const on = isOnLabel(label);
-      return `<div class="setting-row"><span>${escapeHtml(label)}${rowHint(label)}</span><button type="button" class="toggle${on?' on':''}" data-switch="${escapeHtml(modKey||label)}" data-label="${escapeHtml(label)}"><i></i></button></div>`;
+      return `<div class="setting-row"${sifAttr(label)}><span>${escapeHtml(label)}${rowHint(label)}</span><button type="button" class="toggle${on?' on':''}" data-switch="${escapeHtml(modKey||label)}" data-label="${escapeHtml(label)}"><i></i></button></div>`;
     }).join('');
   }
   if(type==='roles'){
@@ -1657,7 +1766,7 @@ function renderCard([title,desc,type,items]){
       const key = KEY_MAP[label] || '';
       const cur = key ? getSetting(key, []) : [];
       const has = (Array.isArray(cur) ? cur : (cur ? [cur] : [])).filter(Boolean).length;
-      return `<button type="button" class="role-btn${has ? ' has-value' : ''}" data-role="${escapeHtml(label)}" data-key="${escapeHtml(key)}"><b>${escapeHtml(label)}${rowHint(label)}</b><span>${escapeHtml(multiLabel(cur, pickerKind(label, key) === 'voice' ? 'channel' : 'role'))}</span></button>`;
+      return `<button type="button" class="role-btn${has ? ' has-value' : ''}"${sifAttr(label)} data-role="${escapeHtml(label)}" data-key="${escapeHtml(key)}"><b>${escapeHtml(label)}${rowHint(label)}</b><span>${escapeHtml(multiLabel(cur, pickerKind(label, key) === 'voice' ? 'channel' : 'role'))}</span></button>`;
     }).join('');
   }
   if(type==='buttons'||type==='actions'){
@@ -2022,6 +2131,7 @@ function renderCard([title,desc,type,items]){
     if(modeSel){ modeSel.onchange = applyMode; applyMode(); }
   }
 
+  try { wireShowIf(panel); } catch (e) {}
   try { wireFileUploads(id); } catch (e) {}
 }
 
@@ -2366,7 +2476,7 @@ const CAT_MODULE = {
   welcome:'welcomeLeave', verify:'verify', interview:'interview', suggest:'suggest',
   giveaway:'giveaway', xp:'xp', partner:'partner', ausweis:'ausweis', fly:'flyNametag', sticky:'sticky',
   dizzy:'dizzy', ic:'icPanel', icmod:'icModeration',
-  ranglaufbahn:'team', teamsperre:'teamsperre', testphase:'testphase', temprollen:'tempRoles', honeypot:'honeypot', rollenpanel:'rolePanel', permrollen:'permRoles', privatvc:'privateVoice', serverstats:'statChannels', teamdash:'teamDashboard', geburtstage:'birthdays', einladungen:'inviteTracker', starboard:'starboard', youtube:'youtube', embeds:'embedBuilder'
+  ranglaufbahn:'team', teamsperre:'teamsperre', testphase:'testphase', temprollen:'tempRoles', honeypot:'honeypot', rollenpanel:'rolePanel', permrollen:'permRoles', privatvc:'privateVoice', serverstats:'statChannels', teamdash:'teamDashboard', geburtstage:'birthdays', spiele:'games', social:'social', einladungen:'inviteTracker', starboard:'starboard', youtube:'youtube', embeds:'embedBuilder'
 };
 function moduleEnabledForCat(catId){
   // always show server/meta categories
@@ -2640,24 +2750,34 @@ async function boot(){
 document.addEventListener('DOMContentLoaded', boot);
 
 
-/* ---------- Ranglaufbahn & Permissions ---------- */
+/* ---------- Ranglaufbahn & Rechtegruppen ---------- */
 // Reine Hilfsfunktionen (auch ohne Browser testbar)
 function rcMove(arr, from, to){
   if (!Array.isArray(arr) || from === to || from < 0 || to < 0 || from >= arr.length || to >= arr.length) return Array.isArray(arr) ? arr.slice() : [];
   const a = arr.slice(); const x = a.splice(from, 1)[0]; a.splice(to, 0, x); return a;
 }
-// Mittelpunkte der übrigen Karten (ohne die gezogene) → Einfügeposition 0..n
+// Mittelpunkte der übrigen Zeilen (ohne die gezogene) → Einfügeposition 0..n
 function rcDropIndex(mids, y){ let i = 0; while (i < mids.length && y > mids[i]) i++; return i; }
-// Reihenfolge der Gruppen-IDs nach dem Ablegen: `others` = IDs der übrigen Karten, `at` = Einfügeposition
+// Reihenfolge der IDs nach dem Ablegen: `others` = IDs der übrigen Zeilen, `at` = Einfügeposition
 function rcOrderAfterDrop(others, draggedId, at){ const a = others.slice(); a.splice(Math.max(0, Math.min(a.length, at)), 0, draggedId); return a; }
-function rcNewGroup(n){ return { id: 'g_' + Math.random().toString(16).slice(2, 10), name: 'Neue Gruppe ' + n, roles: [], permissions: {}, requirements: { xp: 0, dutyHours: 0, feedbackAvg: 0, feedbackCount: 0 } }; }
+function rcNewId(prefix){ return prefix + Math.random().toString(16).slice(2, 10); }
+function rcNewGroup(n){ return { id: rcNewId('g_'), name: 'Neue Gruppe ' + n, roles: [], permGroupId: '', permissions: {}, showInTeamlist: true, nickPrefix: '', requirements: { xp: 0, dutyHours: 0, feedbackAvg: 0, feedbackCount: 0 } }; }
+function rcPlural(n, one, many, none){ return n === 0 && none ? none : n + ' ' + (n === 1 ? one : many); }
 // Schnelle Prüfung vor dem Senden (der Bot prüft zusätzlich selbst)
 function rcValidate(cfg){
   const errors = []; const owner = new Map();
+  const pgIds = new Set(); const pgNames = new Set();
+  (cfg.permGroups || []).forEach((pg, i) => {
+    const nm = String(pg.name || '').trim();
+    if (!nm) errors.push('Rechtegruppe ' + (i + 1) + ': Der Name fehlt.');
+    else if (pgNames.has(nm.toLowerCase())) errors.push('Die Rechtegruppe „' + nm + '“ gibt es doppelt.');
+    pgNames.add(nm.toLowerCase()); pgIds.add(pg.id);
+  });
   (cfg.groups || []).forEach((g, i) => {
-    if (!String(g.name || '').trim()) errors.push('Gruppe ' + (i + 1) + ': Der Name fehlt.');
+    if (!String(g.name || '').trim()) errors.push('Laufbahn ' + (i + 1) + ': Der Anzeigename fehlt.');
+    if (g.permGroupId && !pgIds.has(g.permGroupId)) errors.push('Laufbahn „' + g.name + '“: Die gewählte Rechtegruppe gibt es nicht mehr.');
     (g.roles || []).forEach(r => {
-      if (owner.has(r.roleId)) errors.push('Eine Rolle ist in „' + owner.get(r.roleId) + '“ und „' + g.name + '“ – eine Rolle darf nur in einer Gruppe sein.');
+      if (owner.has(r.roleId)) errors.push('Eine Rolle ist in „' + owner.get(r.roleId) + '“ und „' + g.name + '“ – eine Rolle darf nur in einer Laufbahn sein.');
       else owner.set(r.roleId, g.name);
     });
   });
@@ -2666,53 +2786,110 @@ function rcValidate(cfg){
   return errors;
 }
 
-function rcInjectStyle(){
-  return; /* Die Stile liegen jetzt in dashboard.css */
-  if (document.getElementById('rc-style')) return;
-  const st = document.createElement('style'); st.id = 'rc-style';
-  st.textContent = `
-  .rc-root{display:flex;flex-direction:column;gap:14px;margin-top:6px}
-  .rc-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-  .rc-note{color:#9aa3b8;font-size:13px}.rc-bad{color:#f87171}
-  .rc-badge{font-size:12px;padding:3px 9px;border-radius:99px;background:rgba(251,191,36,.15);color:#fbbf24}
-  .rc-msgs{display:flex;flex-direction:column;gap:6px}
-  .rc-msg{padding:8px 11px;border-radius:10px;font-size:13px;background:rgba(255,255,255,.05)}
-  .rc-msg.error{background:rgba(248,113,113,.14);color:#fca5a5}.rc-msg.warn{background:rgba(251,191,36,.12);color:#fcd34d}.rc-msg.ok{background:rgba(74,222,128,.12);color:#86efac}
-  .rc-list{display:flex;flex-direction:column;gap:10px;position:relative}
-  .rc-group{border:1px solid rgba(255,255,255,.09);border-radius:14px;background:rgba(255,255,255,.035)}
-  .rc-group header{display:flex;align-items:center;gap:8px;padding:10px 12px;flex-wrap:wrap}
-  .rc-handle{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;background:rgba(255,255,255,.07);border:0;color:#cbd5e1;border-radius:8px;width:34px;height:34px;font-size:18px;line-height:1}
-  .rc-handle:active{cursor:grabbing}
-  .rc-rank{font-size:12px;color:#a78bfa;min-width:74px}
-  .rc-name{flex:1;min-width:140px;background:#111;color:#eee;border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:8px 10px;font-weight:600}
-  .rc-ib{background:rgba(255,255,255,.07);border:0;color:#cbd5e1;border-radius:8px;min-width:34px;height:34px;cursor:pointer}
-  .rc-ib:hover{background:rgba(255,255,255,.14)}.rc-ib.danger:hover{background:rgba(248,113,113,.3)}
-  .rc-count{font-size:12px;color:#9aa3b8}
-  .rc-body{padding:4px 14px 14px;display:flex;flex-direction:column;gap:12px}
-  .rc-body h4{margin:6px 0 2px;font-size:13px;color:#cbd5e1}
-  .rc-role{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-  .rc-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:99px;background:rgba(255,255,255,.07);font-size:13px}
-  .rc-chip i{width:10px;height:10px;border-radius:50%;background:var(--c,#99aab5);display:inline-block}
-  .rc-chip.gone{background:rgba(248,113,113,.15);color:#fca5a5}
-  .rc-input{background:#111;color:#ddd;border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:7px 9px;min-width:120px}
-  .rc-perms{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px}
-  .rc-check{display:flex;gap:8px;align-items:center;font-size:13px;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,.04);cursor:pointer}
-  .rc-reqs{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
-  .rc-req{display:flex;flex-direction:column;gap:4px;font-size:12px;color:#9aa3b8}.rc-req.off{opacity:.4}
-  .rc-chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-  .rc-x{cursor:pointer;margin-left:2px;opacity:.7}.rc-x:hover{opacity:1}
-  .rc-dragging{position:fixed;z-index:9999;pointer-events:none;opacity:.92;box-shadow:0 14px 40px rgba(0,0,0,.5);background:#1b1f33}
-  .rc-placeholder{border:2px dashed rgba(167,139,250,.55);border-radius:14px;background:rgba(167,139,250,.07)}
-  .rc-empty{padding:18px;text-align:center;color:#9aa3b8;border:1px dashed rgba(255,255,255,.14);border-radius:14px}
-  `;
-  document.head.appendChild(st);
+const RK_ICON = {
+  edit: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-6"/><path d="M18.5 3.5a2.1 2.1 0 0 1 3 3L12 16l-4 1 1-4z"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>',
+  sort: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16M8 4 5 7M8 4l3 3M16 20V4M16 20l-3-3M16 20l3-3"/></svg>',
+  info: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>',
+  x: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  chev: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
+  up: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>',
+  down: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
+  check: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  grip: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01"/></svg>',
+  role: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12 12 20 4 12V4h8z"/><path d="M8.5 8.5h.01"/></svg>',
+  ladder: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19V5M19 19V5M5 9h14M5 15h14"/></svg>',
+  shield: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>',
+  arrow: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
+};
+
+/* Kleines Dialogfenster (Fokus-Falle, Escape, Klick daneben schließt) – für Ranglaufbahn-Fenster */
+let __rkClose = null;
+function rkOpenDialog(spec){
+  if (__rkClose) __rkClose();
+  const prevFocus = document.activeElement;
+  const ov = document.createElement('div'); ov.className = 'rk-ov';
+  ov.innerHTML = '<div class="rk-dlg" role="dialog" aria-modal="true" aria-labelledby="rkDlgTitle" tabindex="-1">' +
+    '<header class="rk-dlg-head"><h3 id="rkDlgTitle"></h3><button type="button" class="rk-x" data-close aria-label="Schließen">' + RK_ICON.x + '</button></header>' +
+    '<div class="rk-dlg-body"></div><footer class="rk-dlg-foot"></footer></div>';
+  const dlg = ov.firstChild; const body = dlg.querySelector('.rk-dlg-body'); const foot = dlg.querySelector('.rk-dlg-foot');
+  dlg.querySelector('h3').textContent = spec.title;
+  const prevOverflow = document.body.style.overflow; document.body.style.overflow = 'hidden';
+  let closed = false; let downOnBackdrop = false;
+  const api = {
+    el: dlg,
+    repaint(){
+      const st = body.scrollTop;
+      body.innerHTML = spec.body(); foot.innerHTML = spec.footer ? spec.footer() : '';
+      body.scrollTop = st;
+      if (spec.mounted) spec.mounted(dlg);
+    },
+    focus(sel){ const t = dlg.querySelector(sel); if (t && typeof t.focus === 'function') t.focus(); },
+    close(){
+      if (closed) return; closed = true;
+      document.removeEventListener('keydown', onKey, true);
+      ov.remove(); document.body.style.overflow = prevOverflow;
+      if (__rkClose === api.close) __rkClose = null;
+      try { if (prevFocus && prevFocus.isConnected && prevFocus.focus) prevFocus.focus(); } catch (_) {}
+    }
+  };
+  const onKey = (ev) => {
+    if (ev.key === 'Escape') {
+      ev.preventDefault(); ev.stopPropagation();
+      if (spec.escape && spec.escape(ev)) return;
+      api.close(); return;
+    }
+    if (ev.key === 'Tab') {
+      const f = [...dlg.querySelectorAll('button,input,select,textarea,[tabindex]')].filter(e => !e.disabled && e.tabIndex >= 0 && e.offsetParent !== null);
+      if (!f.length) { ev.preventDefault(); return; }
+      const first = f[0], last = f[f.length - 1];
+      if (ev.shiftKey && (document.activeElement === first || !dlg.contains(document.activeElement))) { ev.preventDefault(); last.focus(); }
+      else if (!ev.shiftKey && (document.activeElement === last || !dlg.contains(document.activeElement))) { ev.preventDefault(); first.focus(); }
+    }
+  };
+  ov.addEventListener('mousedown', (e) => { downOnBackdrop = e.target === ov; });
+  ov.addEventListener('click', (e) => {
+    if (e.target === ov) { if (downOnBackdrop) api.close(); return; }
+    if (spec.anyClick) spec.anyClick(e);
+    if (e.target.closest('[data-close]')) { api.close(); return; }
+    const a = e.target.closest('[data-act]');
+    if (a && !a.disabled && spec.act) spec.act(a.dataset.act, a, e);
+  });
+  ov.addEventListener('input', (e) => { if (spec.input) spec.input(e.target, e); });
+  ov.addEventListener('change', (e) => { if (spec.change) spec.change(e.target, e); });
+  ov.addEventListener('keydown', (e) => { if (spec.keydown) spec.keydown(e); });
+  ov.addEventListener('pointerdown', (e) => { if (spec.pointerdown) spec.pointerdown(e); });
+  document.addEventListener('keydown', onKey, true);
+  document.body.appendChild(ov);
+  __rkClose = api.close;
+  api.repaint();
+  setTimeout(() => { if (spec.initialFocus) api.focus(spec.initialFocus); else dlg.focus(); }, 0);
+  return api;
+}
+
+/* Suchbare Auswahl (einzeln oder mehrfach) als HTML */
+function rkFilter(items, q){ const s = String(q || '').trim().toLowerCase(); return s ? items.filter(i => String(i.label).toLowerCase().includes(s)) : items; }
+function rkPickItems(pid, items, q, hi, selected){
+  const list = rkFilter(items, q);
+  if (!list.length) return '<li class="rk-opt-empty">Nichts gefunden.</li>';
+  return list.map((i, n) => '<li role="option" class="rk-opt' + (n === hi ? ' hi' : '') + (i.disabled ? ' off' : '') + '" data-act="pick-set" data-pick="' + pid + '" data-v="' + escapeHtml(i.v) + '" aria-selected="' + (selected.has(i.v) ? 'true' : 'false') + '"' + (i.disabled ? ' aria-disabled="true"' : '') + '>' +
+    (i.color !== undefined ? '<i class="rk-dot" style="--c:' + escapeHtml(i.color) + '"></i>' : '') + '<span class="lb">' + escapeHtml(i.label) + '</span>' +
+    (i.note ? '<span class="note">' + escapeHtml(i.note) + '</span>' : '') + (selected.has(i.v) ? '<span class="ck">' + RK_ICON.check + '</span>' : '') + '</li>').join('');
+}
+function rkPicker(o){
+  const selected = new Set((o.multi ? o.values : [o.value]).map(String));
+  const one = !o.multi && o.items.find(i => String(i.v) === String(o.value));
+  const btn = '<button type="button" class="rk-pick-btn" id="rkp-' + o.id + '" data-act="pick-toggle" data-pick="' + o.id + '" aria-haspopup="listbox" aria-expanded="' + (o.open ? 'true' : 'false') + '">' +
+    (one ? (one.color !== undefined ? '<i class="rk-dot" style="--c:' + escapeHtml(one.color) + '"></i>' : '') + '<span class="lb">' + escapeHtml(one.label) + '</span>' : '<span class="ph">' + escapeHtml(o.placeholder) + '</span>') + RK_ICON.chev + '</button>';
+  const pop = o.open ? '<div class="rk-pick-pop"><input type="text" class="rk-pick-q" data-pq="' + o.id + '" placeholder="Suchen…" aria-label="Suchen" autocomplete="off" value="' + escapeHtml(o.q) + '"><ul role="listbox" class="rk-pick-list" aria-multiselectable="' + (o.multi ? 'true' : 'false') + '">' + rkPickItems(o.id, o.items, o.q, o.hi, selected) + '</ul></div>' : '';
+  return '<div class="rk-pick' + (o.open ? ' open' : '') + '">' + btn + pop + '</div>';
 }
 
 async function wireRank(catId){
   if (catId !== 'ranglaufbahn') return;
   const panel = $('settingsPanel');
   if (!panel || !state.guildId || !API || !API.getToken()) return;
-  rcInjectStyle();
+  if (__rkClose) __rkClose();
   panel.querySelectorAll('.rc-root').forEach(n => n.remove());
   const host = document.createElement('div'); host.className = 'rc-root';
   host.innerHTML = '<div class="rc-note">Lade Ranglaufbahn…</div>';
@@ -2725,112 +2902,86 @@ async function wireRank(catId){
   if (!data || !data.config || !Array.isArray(data.config.groups)) { host.innerHTML = '<div class="rc-note rc-bad">Die Ranglaufbahn konnte nicht geladen werden. Bitte die Seite neu laden.</div>'; return; }
 
   const roleMap = new Map((data.roles || []).map(r => [r.id, r]));
-  const perms = data.permissions || [];
+  const permList = Array.isArray(data.permissions) ? data.permissions : [];
+  const botTop = Number(data.botTop) || 0;
+  const lim = data.limits || {};
+  const cats = (() => {
+    const c = (Array.isArray(data.permCategories) ? data.permCategories : []).map(x => ({ id: x.id, label: x.label }));
+    if (permList.some(p => !c.some(x => x.id === (p.cat || '')))) c.push({ id: '', label: 'Weitere Rechte' });
+    return c.length ? c : [{ id: '', label: 'Rechte' }];
+  })();
+  const catOf = (p) => (cats.some(c => c.id === (p.cat || '')) ? (p.cat || '') : '');
   const cfg = JSON.parse(JSON.stringify(data.config));
-  // Ältere Konfigurationen speichern Rollen als reine IDs – in {roleId,label} umwandeln.
-  (cfg.groups || []).forEach(g => { g.roles = (Array.isArray(g.roles) ? g.roles : []).map(r => (r && typeof r === 'object') ? r : { roleId: String(r || ''), label: '' }).filter(r => r.roleId); });
-  cfg.groups.forEach(g => { g.permissions = g.permissions || {}; g.requirements = g.requirements || {}; g.roles = g.roles || []; });
-  const open = new Set(cfg.groups.length <= 4 ? cfg.groups.map(g => g.id) : []);
-  let dirty = !!data.legacy, saving = false, messages = [], poolQuery = '';
-  if (data.legacy) messages = [{ level: 'warn', text: 'Es wird noch die alte Rangliste verwendet. Speichere einmal, um sie in Gruppen umzuwandeln.' }];
+  const normalize = () => {
+    cfg.permGroups = (Array.isArray(cfg.permGroups) ? cfg.permGroups : []).filter(pg => pg && pg.id).map(pg => ({ id: pg.id, name: String(pg.name || ''), permissions: Object.assign({}, pg.permissions || {}) }));
+    cfg.groups = (Array.isArray(cfg.groups) ? cfg.groups : []);
+    cfg.groups.forEach(g => {
+      g.roles = (Array.isArray(g.roles) ? g.roles : []).map(r => (r && typeof r === 'object') ? r : { roleId: String(r || ''), label: '' }).filter(r => r.roleId);
+      g.permissions = g.permissions || {}; g.requirements = Object.assign({ xp: 0, dutyHours: 0, feedbackAvg: 0, feedbackCount: 0 }, g.requirements || {});
+      g.permGroupId = g.permGroupId || ''; g.showInTeamlist = g.showInTeamlist !== false; g.nickPrefix = g.nickPrefix || '';
+    });
+    cfg.baseRoleIds = cfg.baseRoleIds || []; cfg.suspendRoleIds = cfg.suspendRoleIds || [];
+    cfg.requirements = cfg.requirements || { xp: true, duty: false, feedback: false, windowDays: 30 };
+  };
+  normalize();
+  let dirty = !!data.legacy, saving = false, messages = [];
+  if (data.legacy) messages = [{ level: 'warn', text: 'Es wird noch die alte Rangliste verwendet. Lege eine Laufbahn an oder speichere einmal, um sie in das neue Format umzuwandeln.' }];
   state.extraSavers.rank = async () => { if (!dirty) return true; await save(); return !dirty; };
   setExtraDirty('rank', dirty);
   const q = (sel) => host.querySelector(sel);
-  const say = (m) => toast(String(m || '').slice(0, 140));
+  const say = (m, kind) => toast(String(m || '').slice(0, 140), kind);
 
-  const used = () => { const s = new Set(); cfg.groups.forEach(g => g.roles.forEach(r => s.add(r.roleId))); (cfg.baseRoleIds || []).forEach(i => s.add(i)); (cfg.suspendRoleIds || []).forEach(i => s.add(i)); return s; };
+  const find = (gid) => cfg.groups.find(g => g.id === gid);
+  const findPg = (id) => cfg.permGroups.find(p => p.id === id);
+  const pgUses = (id) => cfg.groups.filter(g => g.permGroupId === id).length;
+  const pgCount = (pg) => permList.filter(p => pg.permissions[p.key]).length;
+  const usedElsewhere = (exceptGid) => { const s = new Set(); cfg.groups.forEach(g => { if (g.id !== exceptGid) g.roles.forEach(r => s.add(r.roleId)); }); (cfg.baseRoleIds || []).forEach(i => s.add(i)); (cfg.suspendRoleIds || []).forEach(i => s.add(i)); return s; };
+  const colorOf = (r) => (r && r.color && r.color !== '#000000' && r.color !== 0) ? String(r.color) : '#99aab5';
   const chip = (id, extra) => {
     const r = roleMap.get(id);
     if (!r) return '<span class="rc-chip gone" title="Diese Rolle gibt es nicht mehr">gelöschte Rolle ' + escapeHtml(String(id).slice(-6)) + (extra || '') + '</span>';
-    return '<span class="rc-chip" style="--c:' + escapeHtml(r.color && r.color !== '#000000' ? r.color : '#99aab5') + '"><i></i>' + escapeHtml(r.name) + (extra || '') + '</span>';
+    return '<span class="rc-chip" style="--c:' + escapeHtml(colorOf(r)) + '"><i></i>' + escapeHtml(r.name) + (extra || '') + '</span>';
   };
-  const addSelect = (act, extra, label) => {
-    const u = used();
+  const addSelect = (act, label) => {
+    const u = usedElsewhere(null);
     const opts = (data.roles || []).filter(r => !r.managed && !u.has(r.id)).map(r => '<option value="' + r.id + '">@ ' + escapeHtml(r.name) + '</option>').join('');
-    return '<select class="rc-input" data-act="' + act + '" ' + (extra || '') + '><option value="">' + (label || '＋ Rolle hinzufügen…') + '</option>' + opts + '</select>';
+    return '<select class="rc-input" data-act="' + act + '"><option value="">' + (label || '＋ Rolle hinzufügen…') + '</option>' + opts + '</select>';
   };
-  const num = (v, key, g, step, max) => '<input class="rc-input" type="number" min="0" max="' + max + '" step="' + step + '" value="' + (Number(v) || 0) + '" data-f="' + key + '" data-gid="' + escapeHtml(g.id) + '">';
+  const roleItems = (blocked, extraDisabled) => (data.roles || []).filter(r => !blocked.has(r.id)).map(r => ({
+    v: r.id, label: r.name, color: colorOf(r), disabled: !!(extraDisabled && extraDisabled.has(r.id)),
+    note: r.managed ? 'Integration' : (botTop && r.position >= botTop ? 'Bot-Rolle zu niedrig' : '')
+  }));
+  const payloadOf = () => ({
+    permGroups: cfg.permGroups.map(pg => ({ id: pg.id, name: String(pg.name || '').trim(), permissions: pg.permissions })),
+    groups: cfg.groups.map(g => { const pg = findPg(g.permGroupId); return Object.assign({}, g, { permissions: pg ? Object.assign({}, pg.permissions) : {} }); }),
+    baseRoleIds: cfg.baseRoleIds, suspendRoleIds: cfg.suspendRoleIds, requirements: cfg.requirements,
+    adminBypassRequirements: cfg.adminBypassRequirements, legacyFallback: cfg.legacyFallback
+  });
 
-  function groupHtml(g, i){
-    const isOpen = open.has(g.id); const n = cfg.groups.length;
-    const tag = n > 1 ? (i === 0 ? 'Höchster Rang' : i === n - 1 ? 'Niedrigster Rang' : 'Rang ' + (i + 1)) : 'Rang 1';
-    let body = '';
-    if (isOpen) {
-      const rows = g.roles.length ? g.roles.map((r, ri) => '<div class="rc-role" data-drag-role="' + escapeHtml(r.roleId) + '" data-from="' + escapeHtml(g.id) + '"><span class="rc-grip" aria-hidden="true">⠿</span>' + chip(r.roleId) +
-        '<input class="rc-input" data-f="label" data-gid="' + escapeHtml(g.id) + '" data-ri="' + ri + '" maxlength="32" placeholder="Eigener Name (optional)" value="' + escapeHtml(r.label || '') + '">' +
-        '<button type="button" class="rc-ib danger" data-act="rmrole" data-gid="' + escapeHtml(g.id) + '" data-ri="' + ri + '" title="Rolle aus der Gruppe entfernen">✕</button></div>').join('')
-        : '<div class="rc-note rc-dropnote">Noch keine Rolle. Zieh Rollen aus „Rollen ziehen“ hierher – es werden keine neuen Rollen erstellt.</div>';
-      const permHtml = perms.map(p => '<label class="rc-check"><input type="checkbox" data-perm="' + p.key + '" data-gid="' + escapeHtml(g.id) + '"' + (g.permissions[p.key] ? ' checked' : '') + '>' + escapeHtml(p.label) + '</label>').join('');
-      const rq = cfg.requirements || {};
-      const req = (on, label, field) => '<div class="rc-req' + (on ? '' : ' off') + '"><span>' + label + (on ? '' : ' (oben deaktiviert)') + '</span>' + field + '</div>';
-      body = '<div class="rc-body"><div><h4>Discord-Rollen dieser Gruppe</h4>' + rows + '<div style="margin-top:6px">' + addSelect('addrole', 'data-gid="' + escapeHtml(g.id) + '"') + '</div></div>' +
-        '<div><h4>Permissions <button type="button" class="rc-ib" data-act="permall" data-gid="' + escapeHtml(g.id) + '" style="height:26px;font-size:12px;padding:0 8px">Alle</button> <button type="button" class="rc-ib" data-act="permnone" data-gid="' + escapeHtml(g.id) + '" style="height:26px;font-size:12px;padding:0 8px">Keine</button></h4><div class="rc-perms">' + permHtml + '</div></div>' +
-        '<div><h4>Anforderungen für den Aufstieg in diese Gruppe</h4><div class="rc-reqs">' +
-        req(rq.xp, 'XP', num(g.requirements.xp, 'req.xp', g, 1, 10000000)) +
-        req(rq.duty, 'Dienstzeit (Stunden)', num(g.requirements.dutyHours, 'req.dutyHours', g, 0.5, 10000)) +
-        req(rq.feedback, 'Feedback-Schnitt (1–5)', num(g.requirements.feedbackAvg, 'req.feedbackAvg', g, 0.1, 5)) +
-        req(rq.feedback, 'Mindestens Feedbacks', num(g.requirements.feedbackCount, 'req.feedbackCount', g, 1, 10000)) +
-        '</div><div class="rc-note" style="margin-top:4px">0 = keine Anforderung für diesen Wert.</div></div></div>';
-    }
-    const mini = isOpen ? '' : '<div class="rc-mini">' + (g.roles.length ? g.roles.map(r => '<span data-drag-role="' + escapeHtml(r.roleId) + '" data-from="' + escapeHtml(g.id) + '">' + chip(r.roleId) + '</span>').join('') : '<span class="rc-note">Rollen hierher ziehen</span>') + '</div>';
-    return '<article class="rc-group" data-drop="group" data-gid="' + escapeHtml(g.id) + '"><header title="Zum Verschieben ziehen">' +
-      '<button type="button" class="rc-handle" data-handle title="Ziehen zum Sortieren" aria-label="Gruppe verschieben">⠿</button>' +
-      '<span class="rc-rank">' + tag + '</span>' +
-      '<input class="rc-name" data-f="name" data-gid="' + escapeHtml(g.id) + '" maxlength="40" value="' + escapeHtml(g.name) + '" placeholder="Gruppenname">' +
-      '<span class="rc-count">' + g.roles.length + ' Rolle' + (g.roles.length === 1 ? '' : 'n') + '</span>' +
-      '<button type="button" class="rc-ib" data-act="up" data-gid="' + escapeHtml(g.id) + '" title="Nach oben"' + (i === 0 ? ' disabled' : '') + '>▲</button>' +
-      '<button type="button" class="rc-ib" data-act="down" data-gid="' + escapeHtml(g.id) + '" title="Nach unten"' + (i === n - 1 ? ' disabled' : '') + '>▼</button>' +
-      '<button type="button" class="rc-ib" data-act="toggle" data-gid="' + escapeHtml(g.id) + '" title="Ein-/Ausklappen">' + (isOpen ? '▴' : '▾') + '</button>' +
-      '<button type="button" class="rc-ib danger" data-act="del" data-gid="' + escapeHtml(g.id) + '" title="Gruppe löschen">🗑</button></header>' + mini + body + '</article>';
-  }
-
-  function render(){
-    const rq = cfg.requirements || (cfg.requirements = { xp: true, duty: false, feedback: false, windowDays: 30 });
-    const from = { rmbase: 'base', rmsusp: 'susp' };
-    const chips = (ids, rm) => ids.map((id, i) => '<span data-drag-role="' + escapeHtml(id) + '" data-from="' + from[rm] + '">' + chip(id, ' <span class="rc-x" data-act="' + rm + '" data-i="' + i + '" title="Entfernen">✕</span>') + '</span>').join('') || '<span class="rc-note">keine – Rollen hierher ziehen</span>';
-    const u0 = used();
-    const poolRoles = (data.roles || []).filter(r => !r.managed && !u0.has(r.id) && (!poolQuery || String(r.name).toLowerCase().includes(poolQuery)));
-    const pool = '<div class="rc-pool" data-drop="pool"><div class="rc-pool-head"><b>Rollen ziehen</b><span class="rc-note">Rolle anfassen und auf eine Gruppe, die Basis- oder Suspendierungs-Rollen ziehen. Zurück hierher ziehen = entfernen.</span>' +
-      '<input class="rc-input rc-pool-q" placeholder="Rolle suchen" value="' + escapeHtml(poolQuery) + '" aria-label="Rolle suchen"></div>' +
-      '<div class="rc-pool-list">' + (poolRoles.length ? poolRoles.map(r => '<span data-drag-role="' + escapeHtml(r.id) + '" data-from="pool">' + chip(r.id) + '</span>').join('') : '<span class="rc-note">Keine freien Rollen' + (poolQuery ? ' für „' + escapeHtml(poolQuery) + '“' : '') + '.</span>') + '</div></div>';
-    host.innerHTML =
-      '<div class="rc-bar"><b>Ranglaufbahn</b> <span class="rc-note">Oben = höchster Rang · Karten zum Sortieren ziehen · Rollen per Ziehen zuordnen</span>' + (dirty ? ' <span class="rc-badge">Ungespeicherte Änderungen</span>' : '') + '</div>' +
-      '<div class="rc-bar"><button type="button" class="btn btn-primary" data-act="save"' + (saving ? ' disabled' : '') + '>' + (saving ? 'Speichert…' : 'Ranglaufbahn speichern') + '</button>' +
-      '<button type="button" class="btn" data-act="addgroup">＋ Gruppe</button><button type="button" class="btn" data-act="check">Systemcheck</button></div>' +
-      '<div class="rc-msgs">' + messages.map(m => '<div class="rc-msg ' + m.level + '">' + ({ error: '❌ ', warn: '⚠️ ', info: 'ℹ️ ', ok: '✅ ' }[m.level] || '') + escapeHtml(m.text) + '</div>').join('') + '</div>' +
-      pool +
-      '<div class="rc-list">' + (cfg.groups.length ? cfg.groups.map(groupHtml).join('') : '<div class="rc-empty">Noch keine Gruppen. Lege mit „＋ Gruppe“ die erste an und füge bestehende Discord-Rollen hinzu.</div>') + '</div>' +
-      '<article class="settings-card glass"><div class="card-head"><div><h3>Allgemein</h3><p>Gilt für alle Gruppen und alle Team-Commands und Panels.</p></div></div><div class="card-body" style="display:flex;flex-direction:column;gap:12px">' +
-      '<div><b>Basisrollen</b><div class="rc-note">Bei der Aufnahme vergeben, bei „Staff entfernen“ entzogen, bei Rangwechseln behalten.</div><div class="rc-chips" data-drop="base">' + chips(cfg.baseRoleIds || [], 'rmbase') + addSelect('addbase', '') + '</div></div>' +
-      '<div><b>Suspendierungs-Rollen</b><div class="rc-note">Wer suspendiert ist, verliert die Gruppen-Rollen und bekommt diese Rollen. Beim Entsuspendieren kommt alles zurück.</div><div class="rc-chips" data-drop="susp">' + chips(cfg.suspendRoleIds || [], 'rmsusp') + addSelect('addsusp', '') + '</div></div>' +
-      '<div><b>Anforderungen für Rangaufstiege</b><div class="rc-note">Aktive Anforderungen müssen für einen Uprank erfüllt sein. Standard: nur XP.</div><div class="rc-chips">' +
-      '<label class="rc-check"><input type="checkbox" data-g="req.xp"' + (rq.xp ? ' checked' : '') + '>XP</label>' +
-      '<label class="rc-check"><input type="checkbox" data-g="req.duty"' + (rq.duty ? ' checked' : '') + '>Dienstzeit</label>' +
-      '<label class="rc-check"><input type="checkbox" data-g="req.feedback"' + (rq.feedback ? ' checked' : '') + '>Feedback</label>' +
-      '<span class="rc-req" style="flex-direction:row;align-items:center;gap:6px">Zeitraum (Tage) <input class="rc-input" style="min-width:80px;width:80px" type="number" min="1" max="365" data-g="req.windowDays" value="' + (rq.windowDays || 30) + '"></span></div></div>' +
-      '<div><label class="rc-check" style="display:inline-flex"><input type="checkbox" data-g="adminBypassRequirements"' + (cfg.adminBypassRequirements ? ' checked' : '') + '>Server-Admins dürfen Anforderungen überspringen</label>' +
-      ' <label class="rc-check" style="display:inline-flex"><input type="checkbox" data-g="legacyFallback"' + (cfg.legacyFallback !== false ? ' checked' : '') + '>Bisherige Rollen-Einstellungen (z. B. Ticket-Support-Rollen) bleiben zusätzlich erlaubt</label></div>' +
-      '</div></article>';
-  }
-
-  const find = (gid) => cfg.groups.find(g => g.id === gid);
-  const mark = () => { setExtraDirty('rank', true); if (!dirty) { dirty = true; const bar = q('.rc-bar'); if (bar && !bar.querySelector('.rc-badge')) bar.insertAdjacentHTML('beforeend', ' <span class="rc-badge">Ungespeicherte Änderungen</span>'); } };
-
-  async function save(){
+  /* ---- Speichern ---- */
+  async function persist(){
     const errs = rcValidate(cfg);
-    if (errs.length) { messages = errs.map(t => ({ level: 'error', text: t })); render(); say(errs[0]); return; }
+    if (errs.length) { const e = new Error(errs[0]); e.data = { errors: errs }; throw e; }
+    const r = await API.put(base, payloadOf());
+    const c = r.config || {};
+    cfg.permGroups = c.permGroups || cfg.permGroups; cfg.groups = c.groups || cfg.groups; cfg.baseRoleIds = c.baseRoleIds || cfg.baseRoleIds; cfg.suspendRoleIds = c.suspendRoleIds || cfg.suspendRoleIds;
+    cfg.requirements = c.requirements || cfg.requirements; cfg.adminBypassRequirements = c.adminBypassRequirements; cfg.legacyFallback = c.legacyFallback;
+    normalize(); data.legacy = false;
+    dirty = false; setExtraDirty('rank', false);
+    messages = (r.warnings || []).map(t => ({ level: 'warn', text: t }));
+  }
+  /** Änderung anwenden und sofort speichern; bei Fehler zurückrollen */
+  async function commit(mutate){
+    const snap = JSON.stringify({ permGroups: cfg.permGroups, groups: cfg.groups });
+    mutate();
+    try { await persist(); }
+    catch (e) { const s = JSON.parse(snap); cfg.permGroups = s.permGroups; cfg.groups = s.groups; throw e; }
+  }
+  const errText = (e) => { const l = e && e.data && e.data.errors; return String((l && l[0]) || (e && e.message) || 'Speichern fehlgeschlagen'); };
+  async function save(){
     saving = true; render();
-    try {
-      const r = await API.put(base, cfg);
-      cfg.groups = r.config.groups; cfg.baseRoleIds = r.config.baseRoleIds; cfg.suspendRoleIds = r.config.suspendRoleIds; cfg.requirements = r.config.requirements;
-      cfg.adminBypassRequirements = r.config.adminBypassRequirements; cfg.legacyFallback = r.config.legacyFallback;
-      dirty = false; setExtraDirty('rank', false); messages = (r.warnings || []).map(t => ({ level: 'warn', text: t })); if (!messages.length) messages = [{ level: 'ok', text: 'Gespeichert.' }];
-      say('Ranglaufbahn gespeichert');
-    } catch (e) {
-      const list = (e && e.data && e.data.errors) || null;
-      messages = (list || [e.message || 'Speichern fehlgeschlagen']).map(t => ({ level: 'error', text: t }));
-      say(e.message);
-    }
+    try { await persist(); say('Laufbahn wurde gespeichert.', 'ok'); }
+    catch (e) { const list = (e && e.data && e.data.errors) || [e.message || 'Speichern fehlgeschlagen']; messages = list.map(t => ({ level: 'error', text: t })); say(errText(e), 'err'); }
     saving = false; render();
   }
   async function check(){
@@ -2841,145 +2992,329 @@ async function wireRank(catId){
     render();
   }
 
+  /* ---- Seite ---- */
+  const step = (ic, title, text) => '<div class="rk-step"><span class="rk-step-ic">' + RK_ICON[ic] + '</span><div><b>' + title + '</b><p>' + text + '</p></div></div>';
+  function render(){
+    const rq = cfg.requirements;
+    const n = cfg.groups.length;
+    const chips = (ids, rm) => ids.map((id, i) => '<span>' + chip(id, ' <span class="rc-x" role="button" tabindex="0" data-act="' + rm + '" data-i="' + i + '" title="Entfernen" aria-label="Entfernen">✕</span>') + '</span>').join('') || '<span class="rc-note">keine</span>';
+    const pgItems = cfg.permGroups.map(pg => {
+      const u = pgUses(pg.id), c = pgCount(pg);
+      return '<button type="button" class="rk-item" data-act="pg-edit" data-id="' + escapeHtml(pg.id) + '" aria-label="Rechtegruppe „' + escapeHtml(pg.name) + '“ bearbeiten"><span><span class="tt">' + escapeHtml(pg.name) + '</span><span class="sub rk-meta"><span>' + rcPlural(u, 'Laufbahn', 'Laufbahnen', 'Keine Laufbahn') + '</span> <span>' + (c === 1 ? '1 Recht' : c === 0 ? 'Keine Rechte' : c + ' Rechte') + '</span></span></span>' + RK_ICON.edit + '</button>';
+    }).join('');
+    const rankItems = cfg.groups.map((g, i) => {
+      const main = g.roles[0]; const extra = g.roles.length - 1; const pg = findPg(g.permGroupId);
+      const tag = n > 1 ? (i === 0 ? 'Höchster Rang' : i === n - 1 ? 'Niedrigster Rang' : '') : '';
+      const meta = ['<span>' + (pg ? escapeHtml(pg.name) : 'Keine Rechte') + '</span>'];
+      if (extra > 0) meta.push('<span>+' + extra + (extra === 1 ? ' Rolle' : ' Rollen') + '</span>');
+      if (g.showInTeamlist === false) meta.push('<span>nicht in der Teamliste</span>');
+      if (g.nickPrefix) meta.push('<span>Präfix <code>' + escapeHtml(g.nickPrefix) + '</code></span>');
+      return '<button type="button" class="rk-item" data-act="rk-edit" data-gid="' + escapeHtml(g.id) + '" aria-label="Laufbahn „' + escapeHtml(g.name) + '“ bearbeiten"><span class="rk-main"><span class="tt">' + escapeHtml(g.name) + (tag ? ' <em class="rk-tag">' + tag + '</em>' : '') + '</span>' +
+        '<span class="sub">' + (main ? chip(main.roleId) : '<span class="rc-chip gone">keine Rolle</span>') + '<span class="rk-meta">' + meta.join(' ') + '</span></span></span>' + RK_ICON.edit + '</button>';
+    }).join('');
+    const info = (title, text) => '<div class="rk-info">' + RK_ICON.info + '<div><b>' + title + '</b><p>' + text + '</p></div></div>';
+    host.innerHTML =
+      '<div class="rc-bar"><b>Laufbahnen &amp; Rechtegruppen</b>' + (dirty ? ' <span class="rc-badge">Ungespeicherte Änderungen</span>' : '') +
+      '<span class="rk-spacer"></span>' + (dirty ? '<button type="button" class="btn btn-primary" data-act="save"' + (saving ? ' disabled' : '') + '>' + (saving ? 'Speichert…' : 'Speichern') + '</button>' : '') +
+      '<button type="button" class="btn" data-act="check">Systemcheck</button></div>' +
+      '<div class="rc-msgs" role="status">' + messages.map(m => '<div class="rc-msg ' + m.level + '">' + escapeHtml(m.text) + '</div>').join('') + '</div>' +
+
+      '<article class="settings-card glass rk-card"><div class="card-head"><div><h3>So hängt es zusammen</h3></div></div><div class="card-body">' +
+      '<div class="rk-flow">' + step('role', 'Discord-Rolle', 'Wer die Teamrolle hat, gehört zum Team – mit dem Rang dieser Laufbahn.') + '<span class="rk-arrow">' + RK_ICON.arrow + '</span>' +
+      step('ladder', 'Laufbahn', 'Legt die Ränge und ihre Reihenfolge fest. Befördert und zurückgestuft wird entlang dieser Reihenfolge.') + '<span class="rk-arrow">' + RK_ICON.arrow + '</span>' +
+      step('shield', 'Rechtegruppe', 'Bestimmt, was man im Team-Dashboard und bei den Team-Commands darf. Mehrere Laufbahnen können dieselbe Gruppe nutzen.') + '</div>' +
+      '<p class="rk-lead">Lege zuerst die Rechtegruppen an und weise dann jeder Laufbahn eine davon zu. Die Reihenfolge der Laufbahnen änderst du über das Symbol oben rechts in ihrer Karte.</p></div></article>' +
+
+      '<article class="settings-card glass rk-card"><div class="card-head"><div><h3>Rechtegruppen</h3></div></div><div class="card-body">' +
+      (pgItems ? '<div class="rk-grid">' + pgItems + '</div>' : '') +
+      '<button type="button" class="rk-item rk-add" data-act="pg-add"' + (cfg.permGroups.length >= (lim.permGroups || 25) ? ' disabled' : '') + '><span class="tt">Rechtegruppe hinzufügen</span>' + RK_ICON.plus + '</button>' +
+      info('Rechtegruppen', 'Eine Rechtegruppe legt fest, was jemand im Team-Dashboard und bei den Team-Commands darf. Jede Laufbahn bekommt eine Rechtegruppe.') + '</div></article>' +
+
+      '<article class="settings-card glass rk-card"><div class="card-head"><div><h3>Team-Laufbahn</h3><p>Oben steht der höchste Rang.</p></div>' +
+      '<button type="button" class="rk-icon" data-act="sort" aria-label="Laufbahnen sortieren" title="Sortieren"' + (n < 2 ? ' disabled' : '') + '>' + RK_ICON.sort + '</button></div><div class="card-body">' +
+      (n ? '<div class="rk-list">' + rankItems + '</div>' : '<p class="rk-empty">Noch keine Laufbahn. Lege oben eine Rechtegruppe an und füge dann den ersten Rang hinzu.</p>') +
+      '<button type="button" class="rk-item rk-add" data-act="rk-add"' + (n >= (lim.groups || 25) ? ' disabled' : '') + '><span class="tt">Neue hinzufügen</span>' + RK_ICON.plus + '</button>' +
+      info('Team-Laufbahn', 'Die Rolle, mit der man ins Team-Dashboard darf, braucht hier einen Eintrag. Der höchste Rang steht oben.') + '</div></article>' +
+
+      '<article class="settings-card glass rk-card"><div class="card-head"><div><h3>Allgemein</h3><p>Gilt für alle Laufbahnen und alle Team-Commands und Panels.</p></div></div><div class="card-body rk-gen">' +
+      '<div><b>Basisrollen</b><div class="rc-note">Bei der Aufnahme vergeben, bei „Staff entfernen“ entzogen, bei Rangwechseln behalten.</div><div class="rc-chips">' + chips(cfg.baseRoleIds, 'rmbase') + addSelect('addbase') + '</div></div>' +
+      '<div><b>Suspendierungs-Rollen</b><div class="rc-note">Wer suspendiert ist, verliert die Laufbahn-Rollen und bekommt diese Rollen. Beim Entsuspendieren kommt alles zurück.</div><div class="rc-chips">' + chips(cfg.suspendRoleIds, 'rmsusp') + addSelect('addsusp') + '</div></div>' +
+      '<div><b>Anforderungen für Rangaufstiege</b><div class="rc-note">Aktive Anforderungen müssen für einen Uprank erfüllt sein. Die Werte trägst du bei jeder Laufbahn ein. Standard: nur XP.</div><div class="rc-chips">' +
+      '<label class="rc-check"><input type="checkbox" data-g="req.xp"' + (rq.xp ? ' checked' : '') + '>XP</label>' +
+      '<label class="rc-check"><input type="checkbox" data-g="req.duty"' + (rq.duty ? ' checked' : '') + '>Dienstzeit</label>' +
+      '<label class="rc-check"><input type="checkbox" data-g="req.feedback"' + (rq.feedback ? ' checked' : '') + '>Feedback</label>' +
+      '<span class="rc-req" style="flex-direction:row;align-items:center;gap:6px">Zeitraum (Tage) <input class="rc-input" style="min-width:80px;width:80px" type="number" min="1" max="365" data-g="req.windowDays" value="' + (rq.windowDays || 30) + '"></span></div></div>' +
+      '<div class="rc-chips"><label class="rc-check"><input type="checkbox" data-g="adminBypassRequirements"' + (cfg.adminBypassRequirements ? ' checked' : '') + '>Server-Admins dürfen Anforderungen überspringen</label>' +
+      '<label class="rc-check"><input type="checkbox" data-g="legacyFallback"' + (cfg.legacyFallback !== false ? ' checked' : '') + '>Bisherige Rollen-Einstellungen (z. B. Ticket-Support-Rollen) bleiben zusätzlich erlaubt</label></div>' +
+      '</div></article>';
+  }
+
+  /* ---- Fenster: Laufbahn hinzufügen / bearbeiten ---- */
+  function openRank(gid){
+    const ed = gid ? find(gid) : null;
+    const m = {
+      role: ed && ed.roles[0] ? ed.roles[0].roleId : '', extras: ed ? ed.roles.slice(1).map(r => r.roleId) : [],
+      name: ed ? ed.name : '', pg: ed ? ed.permGroupId : '', show: ed ? ed.showInTeamlist !== false : true, prefix: ed ? ed.nickPrefix : '',
+      req: Object.assign({ xp: 0, dutyHours: 0, feedbackAvg: 0, feedbackCount: 0 }, ed ? ed.requirements : {}),
+      open: null, q: '', hi: 0, err: '', busy: false
+    };
+    let dlg;
+    const lists = () => {
+      const blocked = usedElsewhere(gid || null);
+      const roleList = roleItems(blocked, new Set(m.extras));
+      if (m.role && !roleList.some(i => i.v === m.role)) roleList.unshift({ v: m.role, label: 'Gelöschte Rolle ' + String(m.role).slice(-6), color: '#99aab5' });
+      return {
+        role: roleList,
+        extras: roleItems(blocked, new Set([m.role])).filter(i => i.v !== m.role),
+        pg: [{ v: '', label: 'Keine Rechte' }].concat(cfg.permGroups.map(pg => ({ v: pg.id, label: pg.name, note: rcPlural(pgCount(pg), 'Recht', 'Rechte') })))
+      };
+    };
+    const fld = (id, label, req, hint, inner) => '<div class="rk-fld"><label class="rk-lbl"' + (id ? ' for="' + id + '"' : '') + '>' + label + (req ? '<i class="rk-req" aria-hidden="true">*</i>' : '') + '</label>' + (hint ? '<p class="rk-hint">' + hint + '</p>' : '') + inner + '</div>';
+    const pick = (id, items, o) => rkPicker(Object.assign({ id, items, open: m.open === id, q: m.q, hi: m.hi }, o));
+    const reqOn = [['xp', cfg.requirements.xp, 'XP', 1, 10000000], ['dutyHours', cfg.requirements.duty, 'Dienstzeit (Stunden)', 0.5, 10000], ['feedbackAvg', cfg.requirements.feedback, 'Feedback-Schnitt (1–5)', 0.1, 5], ['feedbackCount', cfg.requirements.feedback, 'Mindestens Feedbacks', 1, 10000]].filter(x => x[1]);
+    const spec = {
+      title: ed ? 'Laufbahn bearbeiten' : 'Hinzufügen', initialFocus: '#rkp-role',
+      body(){
+        const L = lists();
+        const extraChips = m.extras.length ? '<div class="rk-chiprow">' + m.extras.map((id, i) => '<span class="rk-sel">' + chip(id) + '<button type="button" data-act="extra-rm" data-i="' + i + '" aria-label="Rolle entfernen">' + RK_ICON.x + '</button></span>').join('') + '</div>' : '';
+        return (m.err ? '<div class="rk-alert err" role="alert">' + escapeHtml(m.err) + '</div>' : '') +
+          fld('rkp-role', 'Rolle', true, 'Die Discord-Rolle, die für diesen Rang steht.', pick('role', L.role, { value: m.role, placeholder: 'Rolle auswählen…' })) +
+          fld('rkName', 'Anzeigename', true, 'So heißt der Rang im Team-Dashboard und in der Teamliste.', '<input type="text" id="rkName" data-f="name" maxlength="' + (lim.name || 40) + '" value="' + escapeHtml(m.name) + '" autocomplete="off">') +
+          fld('rkp-extras', 'Zusätzliche Rollen', false, 'Weitere Rollen, die zu diesem Rang gehören.', pick('extras', L.extras, { multi: true, values: m.extras, placeholder: 'Rollen hinzufügen…' }) + extraChips +
+            '<p class="rk-hint it">Der Bot vergibt sie mit, wenn jemand ins Team aufgenommen oder auf diesen Rang befördert wird.</p>') +
+          fld('rkp-pg', 'Rechtegruppe', true, 'Legt fest, was dieser Rang im Team-Dashboard und bei den Team-Commands darf.', pick('pg', L.pg, { value: m.pg, placeholder: 'Keine Rechte' }) +
+            '<p class="rk-hint it">Rechtegruppen legst du weiter oben auf dieser Seite an.</p>') +
+          '<div class="rk-fld"><span class="rk-lbl" id="rkShowL">In der Discord-Teamliste zeigen</span><p class="rk-hint">Der Rang erscheint in der Teamliste, die der Bot im Discord aktuell hält.</p>' +
+          '<label class="rk-switch"><input type="checkbox" role="switch" data-f="show" aria-labelledby="rkShowL"' + (m.show ? ' checked' : '') + '><span class="track" aria-hidden="true"></span></label></div>' +
+          fld('rkPrefix', 'Nickname-Präfix', false, 'Kurzes Kürzel, z. B. AD, das der Bot Mitgliedern dieses Rangs in den Nickname setzt. Das Format legst du bei den Auto-Nickname-Einstellungen fest. Leer lassen, wenn der Nickname bleiben soll, wie er ist.', '<input type="text" id="rkPrefix" data-f="prefix" maxlength="' + (lim.nickPrefix || 16) + '" value="' + escapeHtml(m.prefix) + '" autocomplete="off">') +
+          (reqOn.length ? '<div class="rk-fld"><span class="rk-lbl">Anforderungen für den Aufstieg</span><p class="rk-hint">Das braucht jemand, um in diesen Rang befördert zu werden. 0 = keine Anforderung.</p><div class="rk-reqs">' +
+            reqOn.map(x => '<label class="rk-mini"><span>' + x[2] + '</span><input type="number" min="0" max="' + x[4] + '" step="' + x[3] + '" data-req="' + x[0] + '" value="' + (Number(m.req[x[0]]) || 0) + '"></label>').join('') + '</div></div>' : '');
+      },
+      footer(){
+        return (ed ? '<button type="button" class="btn rk-danger left" data-act="delete"' + (m.busy ? ' disabled' : '') + '>Löschen</button>' : '') +
+          '<button type="button" class="btn" data-close>Abbrechen</button>' +
+          '<button type="button" class="btn btn-primary" data-act="save"' + (m.busy ? ' disabled' : '') + '>' + (m.busy ? 'Speichert…' : ed ? 'Speichern' : 'Hinzufügen') + '</button>';
+      },
+      mounted(el){
+        const pop = el.querySelector('.rk-pick-pop'); if (pop && pop.scrollIntoView) { try { pop.scrollIntoView({ block: 'nearest' }); } catch (_) {} }
+        const qi = el.querySelector('.rk-pick-q'); if (qi && document.activeElement !== qi) qi.focus();
+      },
+      escape(){ if (m.open) { const id = m.open; m.open = null; m.q = ''; dlg.repaint(); dlg.focus('#rkp-' + id); return true; } return false; },
+      anyClick(e){ if (m.open && !e.target.closest('.rk-pick')) { m.open = null; m.q = ''; dlg.repaint(); } },
+      act(act, el){
+        if (act === 'pick-toggle') { const id = el.dataset.pick; m.open = m.open === id ? null : id; m.q = ''; m.hi = 0; dlg.repaint(); if (!m.open) dlg.focus('#rkp-' + id); return; }
+        if (act === 'pick-set') {
+          if (el.getAttribute('aria-disabled') === 'true') return;
+          const id = el.dataset.pick, v = el.dataset.v;
+          if (id === 'role') { m.role = v; m.extras = m.extras.filter(x => x !== v); if (!m.name.trim()) { const r = roleMap.get(v); if (r) m.name = String(r.name).slice(0, lim.name || 40); } m.open = null; m.q = ''; dlg.repaint(); dlg.focus('#rkp-role'); }
+          else if (id === 'pg') { m.pg = v; m.open = null; m.q = ''; dlg.repaint(); dlg.focus('#rkp-pg'); }
+          else if (id === 'extras') { m.extras = m.extras.includes(v) ? m.extras.filter(x => x !== v) : m.extras.concat([v]); dlg.repaint(); }
+          return;
+        }
+        if (act === 'extra-rm') { m.extras.splice(Number(el.dataset.i), 1); dlg.repaint(); return; }
+        if (act === 'save') return submit();
+        if (act === 'delete') return askDelete();
+      },
+      input(el){
+        if (el.dataset.pq) { m.q = el.value; m.hi = 0; const id = el.dataset.pq; const L = lists()[id]; const sel = new Set(id === 'extras' ? m.extras : [id === 'role' ? m.role : m.pg]); const ul = dlg.el.querySelector('.rk-pick-list'); if (ul) ul.innerHTML = rkPickItems(id, L, m.q, m.hi, sel); return; }
+        if (el.dataset.f === 'name') m.name = el.value;
+        else if (el.dataset.f === 'prefix') m.prefix = el.value;
+        else if (el.dataset.req) m.req[el.dataset.req] = Number(el.value) || 0;
+      },
+      change(el){ if (el.dataset.f === 'show') m.show = el.checked; },
+      keydown(e){
+        const el = e.target; if (!el || !el.dataset || !el.dataset.pq) return;
+        const id = el.dataset.pq; const L = rkFilter(lists()[id], m.q);
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); m.hi = Math.max(0, Math.min(L.length - 1, m.hi + (e.key === 'ArrowDown' ? 1 : -1))); const lis = dlg.el.querySelectorAll('.rk-opt'); lis.forEach((li, n) => li.classList.toggle('hi', n === m.hi)); if (lis[m.hi] && lis[m.hi].scrollIntoView) lis[m.hi].scrollIntoView({ block: 'nearest' }); }
+        else if (e.key === 'Enter') { e.preventDefault(); const lis = dlg.el.querySelectorAll('.rk-opt'); if (lis[m.hi]) lis[m.hi].click(); }
+      }
+    };
+    async function submit(){
+      const name = m.name.trim();
+      if (!m.role) { m.err = 'Wähle die Discord-Rolle für diesen Rang.'; dlg.repaint(); return; }
+      if (!name) { m.err = 'Gib einen Anzeigenamen ein.'; dlg.repaint(); dlg.focus('#rkName'); return; }
+      m.busy = true; m.err = ''; dlg.repaint();
+      const labels = new Map(ed ? ed.roles.map(r => [r.roleId, r.label || '']) : []);
+      const req = Object.assign({}, m.req);
+      const next = { id: ed ? ed.id : rcNewId('g_'), name, roles: [m.role].concat(m.extras).map(id => ({ roleId: id, label: labels.get(id) || '' })), permGroupId: m.pg, permissions: {}, showInTeamlist: m.show, nickPrefix: m.prefix.trim(), requirements: req };
+      try {
+        await commit(() => { if (ed) cfg.groups[cfg.groups.findIndex(g => g.id === ed.id)] = next; else cfg.groups.push(next); });
+        say('Laufbahn wurde gespeichert.', 'ok'); dlg.close(); render();
+      } catch (e) { m.err = errText(e); m.busy = false; dlg.repaint(); }
+    }
+    function askDelete(){
+      dlg.close();
+      openConfirm({ title: 'Laufbahn löschen', text: 'Laufbahn „' + ed.name + '“ löschen? Die Discord-Rolle bleibt bestehen, Mitglieder behalten sie.', ok: 'Löschen', run: async () => { await commit(() => { cfg.groups = cfg.groups.filter(g => g.id !== ed.id); }); say('Laufbahn wurde gelöscht.', 'ok'); render(); } });
+    }
+    dlg = rkOpenDialog(spec);
+  }
+
+  /* ---- Fenster: Rechtegruppe hinzufügen / bearbeiten ---- */
+  function openPerm(id){
+    const ed = id ? findPg(id) : null;
+    const uses = ed ? pgUses(ed.id) : 0;
+    const m = { name: ed ? ed.name : '', perms: Object.assign({}, ed ? ed.permissions : {}), closed: new Set(), err: '', busy: false };
+    let dlg;
+    const inCat = (c) => permList.filter(p => catOf(p) === c.id);
+    const spec = {
+      title: ed ? 'Rechtegruppe bearbeiten' : 'Rechtegruppe hinzufügen', initialFocus: '#rkPgName',
+      body(){
+        const nmax = lim.name || 40;
+        return (m.err ? '<div class="rk-alert err" role="alert">' + escapeHtml(m.err) + '</div>' : '') +
+          (uses ? '<div class="rk-alert info">' + RK_ICON.info + '<div><b>Rechtegruppe wird verwendet</b><p>' + (uses === 1 ? '1 Laufbahn nutzt diese Gruppe. Weise ihr zuerst eine andere Rechtegruppe zu, dann kannst du die Gruppe löschen.' : uses + ' Laufbahnen nutzen diese Gruppe. Weise ihnen zuerst eine andere Rechtegruppe zu, dann kannst du die Gruppe löschen.') + '</p></div></div>' : '') +
+          '<div class="rk-fld"><label class="rk-lbl" for="rkPgName">Name<i class="rk-req" aria-hidden="true">*</i></label><div class="rk-counter"><input type="text" id="rkPgName" data-f="name" maxlength="' + nmax + '" value="' + escapeHtml(m.name) + '" autocomplete="off"><span aria-hidden="true">' + m.name.length + ' / ' + nmax + '</span></div></div>' +
+          '<div class="rk-fld"><div class="rk-lbl-row"><span class="rk-lbl">Rechte</span><span class="rk-quick"><button type="button" class="rk-link" data-act="all">Alle</button><button type="button" class="rk-link" data-act="none">Keine</button></span></div>' +
+          cats.map(c => {
+            const list = inCat(c); if (!list.length) return '';
+            const on = list.filter(p => m.perms[p.key]).length; const open = !m.closed.has(c.id);
+            return '<div class="rk-cat"><div class="rk-cat-head"><label class="rk-cb"><input type="checkbox" data-cat="' + escapeHtml(c.id) + '" data-on="' + on + '" data-total="' + list.length + '"' + (on === list.length ? ' checked' : '') + '><span>' + escapeHtml(c.label) + '</span></label><span class="rk-cat-n">' + on + ' / ' + list.length + '</span>' +
+              '<button type="button" class="rk-cat-tg' + (open ? ' open' : '') + '" data-act="cat-toggle" data-cat="' + escapeHtml(c.id) + '" aria-expanded="' + (open ? 'true' : 'false') + '" aria-label="' + escapeHtml(c.label) + ' ein- oder ausklappen">' + RK_ICON.chev + '</button></div>' +
+              (open ? '<ul class="rk-cat-list">' + list.map(p => '<li><label class="rk-cb"><input type="checkbox" data-perm="' + p.key + '"' + (m.perms[p.key] ? ' checked' : '') + '><span>' + escapeHtml(p.label) + '</span></label></li>').join('') + '</ul>' : '') + '</div>';
+          }).join('') + '</div>';
+      },
+      footer(){
+        return (ed ? '<button type="button" class="btn rk-danger left" data-act="delete"' + (uses || m.busy ? ' disabled' : '') + (uses ? ' title="Weise zuerst den Laufbahnen eine andere Rechtegruppe zu."' : '') + '>Löschen</button>' : '') +
+          '<button type="button" class="btn" data-close>Abbrechen</button>' +
+          '<button type="button" class="btn btn-primary" data-act="save"' + (m.busy ? ' disabled' : '') + '>' + (m.busy ? 'Speichert…' : ed ? 'Speichern' : 'Hinzufügen') + '</button>';
+      },
+      mounted(el){ el.querySelectorAll('[data-cat][data-total]').forEach(i => { const on = Number(i.dataset.on), t = Number(i.dataset.total); i.indeterminate = on > 0 && on < t; }); },
+      act(act, el){
+        if (act === 'all' || act === 'none') { permList.forEach(p => { m.perms[p.key] = act === 'all'; }); dlg.repaint(); return; }
+        if (act === 'cat-toggle') { const c = el.dataset.cat; m.closed.has(c) ? m.closed.delete(c) : m.closed.add(c); dlg.repaint(); dlg.focus('[data-act="cat-toggle"][data-cat="' + c + '"]'); return; }
+        if (act === 'save') return submit();
+        if (act === 'delete') return askDelete();
+      },
+      input(el){ if (el.dataset.f === 'name') { m.name = el.value; const c = dlg.el.querySelector('.rk-counter span'); if (c) c.textContent = m.name.length + ' / ' + (lim.name || 40); } },
+      change(el){
+        if (el.dataset.perm) { m.perms[el.dataset.perm] = el.checked; dlg.repaint(); dlg.focus('[data-perm="' + el.dataset.perm + '"]'); }
+        else if (el.dataset.cat !== undefined && el.dataset.total) { const c = cats.find(x => x.id === el.dataset.cat); if (c) inCat(c).forEach(p => { m.perms[p.key] = el.checked; }); dlg.repaint(); dlg.focus('[data-cat="' + el.dataset.cat + '"][data-total]'); }
+      }
+    };
+    async function submit(){
+      const name = m.name.trim();
+      if (!name) { m.err = 'Gib der Rechtegruppe einen Namen.'; dlg.repaint(); dlg.focus('#rkPgName'); return; }
+      if (cfg.permGroups.some(p => p.id !== (ed && ed.id) && p.name.trim().toLowerCase() === name.toLowerCase())) { m.err = 'Eine Rechtegruppe mit diesem Namen gibt es schon.'; dlg.repaint(); dlg.focus('#rkPgName'); return; }
+      m.busy = true; m.err = ''; dlg.repaint();
+      const perms = {}; permList.forEach(p => { perms[p.key] = !!m.perms[p.key]; });
+      try {
+        await commit(() => { if (ed) { const t = findPg(ed.id); t.name = name; t.permissions = perms; } else cfg.permGroups.push({ id: rcNewId('pg_'), name, permissions: perms }); });
+        say('Rechtegruppe wurde gespeichert.', 'ok'); dlg.close(); render();
+      } catch (e) { m.err = errText(e); m.busy = false; dlg.repaint(); }
+    }
+    function askDelete(){
+      dlg.close();
+      openConfirm({ title: 'Rechtegruppe löschen', text: 'Rechtegruppe „' + ed.name + '“ löschen?', ok: 'Löschen', run: async () => { await commit(() => { cfg.permGroups = cfg.permGroups.filter(p => p.id !== ed.id); }); say('Rechtegruppe wurde gelöscht.', 'ok'); render(); } });
+    }
+    dlg = rkOpenDialog(spec);
+  }
+
+  /* ---- Fenster: Sortieren ---- */
+  function openSort(){
+    const m = { order: cfg.groups.map(g => g.id), err: '', busy: false };
+    let dlg;
+    const spec = {
+      title: 'Sortieren', initialFocus: '[data-act="save"]',
+      body(){
+        return (m.err ? '<div class="rk-alert err" role="alert">' + escapeHtml(m.err) + '</div>' : '') +
+          '<p class="rk-hint">Oben steht der höchste Rang. Ziehe eine Zeile am Griff oder nutze die Pfeile.</p><ul class="rk-sort">' +
+          m.order.map((id, i) => { const g = find(id); if (!g) return ''; return '<li class="rk-sort-row" data-gid="' + escapeHtml(id) + '"><button type="button" class="rk-grip" data-drag aria-label="Zum Sortieren ziehen: ' + escapeHtml(g.name) + '">' + RK_ICON.grip + '</button>' +
+            '<span class="nm">' + escapeHtml(g.name) + '</span>' + (g.roles[0] ? chip(g.roles[0].roleId) : '') +
+            '<span class="rk-arrows"><button type="button" data-act="up" data-gid="' + escapeHtml(id) + '" aria-label="' + escapeHtml(g.name) + ' nach oben"' + (i === 0 ? ' disabled' : '') + '>' + RK_ICON.up + '</button>' +
+            '<button type="button" data-act="down" data-gid="' + escapeHtml(id) + '" aria-label="' + escapeHtml(g.name) + ' nach unten"' + (i === m.order.length - 1 ? ' disabled' : '') + '>' + RK_ICON.down + '</button></span></li>'; }).join('') + '</ul>';
+      },
+      footer(){ return '<button type="button" class="btn" data-close>Abbrechen</button><button type="button" class="btn btn-primary" data-act="save"' + (m.busy ? ' disabled' : '') + '>' + (m.busy ? 'Speichert…' : 'Sortierung speichern') + '</button>'; },
+      act(act, el){
+        if (act === 'up' || act === 'down') {
+          const id = el.dataset.gid; const i = m.order.indexOf(id);
+          m.order = rcMove(m.order, i, act === 'up' ? i - 1 : i + 1); dlg.repaint();
+          const enabled = (a) => dlg.el.querySelector('[data-act="' + a + '"][data-gid="' + id + '"]:not([disabled])');
+          const t = enabled(act) || enabled(act === 'up' ? 'down' : 'up');
+          if (t) t.focus(); return;
+        }
+        if (act === 'save') return submit();
+      },
+      pointerdown(ev){
+        const h = ev.target.closest && ev.target.closest('[data-drag]'); if (!h) return;
+        if (ev.button !== undefined && ev.button > 0) return;
+        const row = h.closest('.rk-sort-row'); const list = row && row.parentElement; if (!list) return;
+        ev.preventDefault();
+        const rect = row.getBoundingClientRect(); const offY = ev.clientY - rect.top;
+        const ph = document.createElement('li'); ph.className = 'rk-sort-ph'; ph.style.height = (rect.height || 44) + 'px';
+        const draggedId = row.dataset.gid; row.after(ph);
+        row.classList.add('dragging'); row.style.width = rect.width + 'px'; row.style.left = rect.left + 'px'; row.style.top = rect.top + 'px';
+        try { h.setPointerCapture(ev.pointerId); } catch (_) {}
+        const others = () => [...list.querySelectorAll(':scope > .rk-sort-row')].filter(r => r !== row);
+        const place = (y) => { const o = others(); const mids = o.map(r => { const b = r.getBoundingClientRect(); return b.top + b.height / 2; }); const at = rcDropIndex(mids, y); if (at >= o.length) list.appendChild(ph); else list.insertBefore(ph, o[at]); };
+        const move = (e) => { row.style.top = (e.clientY - offY) + 'px'; place(e.clientY); };
+        let done = false;
+        const finish = (commitIt) => {
+          if (done) return; done = true;
+          h.removeEventListener('pointermove', move); h.removeEventListener('pointerup', up); h.removeEventListener('pointercancel', cancel); document.removeEventListener('keydown', esc, true);
+          const kids = [...list.children].filter(c => c === ph || (c.classList && c.classList.contains('rk-sort-row') && c !== row));
+          const at = kids.indexOf(ph); const ids = kids.filter(c => c !== ph).map(c => c.dataset.gid);
+          ph.remove(); row.classList.remove('dragging'); row.style.cssText = '';
+          if (commitIt) m.order = rcOrderAfterDrop(ids, draggedId, at);
+          dlg.repaint();
+        };
+        const up = () => finish(true); const cancel = () => finish(false); const esc = (e) => { if (e.key === 'Escape') { e.stopPropagation(); finish(false); } };
+        h.addEventListener('pointermove', move); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', cancel); document.addEventListener('keydown', esc, true);
+      }
+    };
+    async function submit(){
+      if (m.order.join() === cfg.groups.map(g => g.id).join()) { dlg.close(); return; }
+      m.busy = true; m.err = ''; dlg.repaint();
+      try { await commit(() => { cfg.groups = m.order.map(id => find(id)).filter(Boolean); }); say('Laufbahn wurde gespeichert.', 'ok'); dlg.close(); render(); }
+      catch (e) { m.err = errText(e); m.busy = false; dlg.repaint(); }
+    }
+    dlg = rkOpenDialog(spec);
+  }
+
+  /* ---- Bestätigung ---- */
+  function openConfirm(o){
+    const m = { busy: false, err: '' };
+    let dlg;
+    dlg = rkOpenDialog({
+      title: o.title, initialFocus: '[data-close]',
+      body(){ return (m.err ? '<div class="rk-alert err" role="alert">' + escapeHtml(m.err) + '</div>' : '') + '<p class="rk-text">' + escapeHtml(o.text) + '</p>'; },
+      footer(){ return '<button type="button" class="btn" data-close>Abbrechen</button><button type="button" class="btn rk-danger-solid" data-act="ok"' + (m.busy ? ' disabled' : '') + '>' + escapeHtml(o.ok) + '</button>'; },
+      async act(act){
+        if (act !== 'ok') return;
+        m.busy = true; dlg.repaint();
+        try { await o.run(); dlg.close(); } catch (e) { m.err = errText(e); m.busy = false; dlg.repaint(); }
+      }
+    });
+  }
+
+  /* ---- Seite: Klicks und Eingaben ---- */
   host.addEventListener('click', (ev) => {
-    const t = ev.target.closest('[data-act]'); if (!t || t.tagName === 'SELECT') return;
-    const act = t.dataset.act; const g = t.dataset.gid ? find(t.dataset.gid) : null;
-    const i = cfg.groups.findIndex(x => g && x.id === g.id);
+    const t = ev.target.closest('[data-act]'); if (!t || t.tagName === 'SELECT' || t.disabled) return;
+    const act = t.dataset.act;
     if (act === 'save') return save();
     if (act === 'check') return check();
-    if (act === 'addgroup') { if (cfg.groups.length >= (data.limits && data.limits.groups || 25)) { say('Maximal ' + (data.limits && data.limits.groups || 25) + ' Gruppen'); return; } const ng = rcNewGroup(cfg.groups.length + 1); cfg.groups.push(ng); open.add(ng.id); mark(); render(); return; }
-    if (!g && !/base|susp/.test(act)) return;
-    if (act === 'toggle') { open.has(g.id) ? open.delete(g.id) : open.add(g.id); render(); return; }
-    if (act === 'up' || act === 'down') { cfg.groups = rcMove(cfg.groups, i, act === 'up' ? i - 1 : i + 1); mark(); render(); return; }
-    if (act === 'del') { if (!window.confirm('Gruppe „' + g.name + '“ löschen? Die Discord-Rollen bleiben bestehen.')) return; cfg.groups.splice(i, 1); mark(); render(); return; }
-    if (act === 'rmrole') { g.roles.splice(Number(t.dataset.ri), 1); mark(); render(); return; }
-    if (act === 'permall' || act === 'permnone') { perms.forEach(p => { g.permissions[p.key] = act === 'permall'; }); mark(); render(); return; }
+    if (act === 'pg-add') return openPerm(null);
+    if (act === 'pg-edit') return openPerm(t.dataset.id);
+    if (act === 'rk-add') return openRank(null);
+    if (act === 'rk-edit') return openRank(t.dataset.gid);
+    if (act === 'sort') return openSort();
     if (act === 'rmbase') { cfg.baseRoleIds.splice(Number(t.dataset.i), 1); mark(); render(); return; }
     if (act === 'rmsusp') { cfg.suspendRoleIds.splice(Number(t.dataset.i), 1); mark(); render(); return; }
   });
+  host.addEventListener('keydown', (ev) => { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.classList && ev.target.classList.contains('rc-x')) { ev.preventDefault(); ev.target.click(); } });
+  const mark = () => { setExtraDirty('rank', true); dirty = true; };
   host.addEventListener('change', (ev) => {
     const t = ev.target;
     if (t.tagName === 'SELECT' && t.dataset.act && t.value) {
-      const v = t.value;
-      if (t.dataset.act === 'addrole') { const g = find(t.dataset.gid); if (g && !used().has(v)) g.roles.push({ roleId: v, label: '' }); }
-      if (t.dataset.act === 'addbase') { cfg.baseRoleIds = (cfg.baseRoleIds || []).concat(used().has(v) ? [] : [v]); }
-      if (t.dataset.act === 'addsusp') { cfg.suspendRoleIds = (cfg.suspendRoleIds || []).concat(used().has(v) ? [] : [v]); }
+      const v = t.value; const taken = usedElsewhere(null);
+      if (t.dataset.act === 'addbase' && !taken.has(v)) cfg.baseRoleIds = cfg.baseRoleIds.concat([v]);
+      if (t.dataset.act === 'addsusp' && !taken.has(v)) cfg.suspendRoleIds = cfg.suspendRoleIds.concat([v]);
       mark(); render(); return;
     }
-    if (t.dataset.perm) { const g = find(t.dataset.gid); if (g) { g.permissions[t.dataset.perm] = t.checked; mark(); } return; }
     if (t.dataset.g) {
-      const k = t.dataset.g; const rq = cfg.requirements || (cfg.requirements = {});
+      const k = t.dataset.g; const rq = cfg.requirements;
       if (k.startsWith('req.')) rq[k.slice(4)] = t.type === 'checkbox' ? t.checked : Math.max(1, Math.min(365, parseInt(t.value, 10) || 30));
       else cfg[k] = t.checked;
       mark(); render();
     }
-  });
-  host.addEventListener('input', (ev) => {
-    if (ev.target.classList && ev.target.classList.contains('rc-pool-q')) {
-      poolQuery = ev.target.value.trim().toLowerCase();
-      const pos = ev.target.selectionStart; render(); const qi = q('.rc-pool-q'); if (qi) { qi.focus(); try { qi.setSelectionRange(pos, pos); } catch (_) {} }
-      return;
-    }
-    const t = ev.target; const f = t.dataset && t.dataset.f; if (!f) return;
-    const g = find(t.dataset.gid); if (!g) return;
-    if (f === 'name') g.name = t.value;
-    else if (f === 'label') { const r = g.roles[Number(t.dataset.ri)]; if (r) r.label = t.value; }
-    else if (f.startsWith('req.')) g.requirements[f.slice(4)] = Number(t.value) || 0;
-    mark();
-  });
-
-  // ---- Drag & Drop (Maus und Touch über Pointer Events) ----
-  host.addEventListener('pointerdown', (ev) => {
-    if (!ev.target.closest) return;
-    if (ev.target.closest('[data-drag-role]')) return; // Rolle wird gezogen (eigener Ablauf unten)
-    let h = ev.target.closest('[data-handle]');
-    if (!h) { const hd = ev.target.closest('.rc-group > header'); if (hd && !ev.target.closest('input,button,select,textarea,a,label')) h = hd; }
-    if (!h) return;
-    if (ev.button !== undefined && ev.button > 0) return;
-    const card = h.closest('.rc-group'); const list = card && card.parentElement; if (!list) return;
-    ev.preventDefault();
-    const rect = card.getBoundingClientRect(); const offY = ev.clientY - rect.top;
-    const ph = document.createElement('div'); ph.className = 'rc-placeholder'; ph.style.height = (rect.height || card.offsetHeight || 60) + 'px';
-    const draggedId = card.dataset.gid;
-    card.after(ph);
-    card.classList.add('rc-dragging'); card.style.width = (rect.width || 0) + 'px'; card.style.left = rect.left + 'px'; card.style.top = rect.top + 'px';
-    try { h.setPointerCapture(ev.pointerId); } catch (_) {}
-    let lastY = ev.clientY; let done = false;
-    const others = () => [...list.querySelectorAll(':scope > .rc-group')].filter(c => c !== card);
-    const place = (y) => {
-      const o = others(); const mids = o.map(c => { const r = c.getBoundingClientRect(); return r.top + r.height / 2; });
-      const at = rcDropIndex(mids, y);
-      if (at >= o.length) list.appendChild(ph); else list.insertBefore(ph, o[at]);
-    };
-    const move = (e) => { lastY = e.clientY; card.style.top = (e.clientY - offY) + 'px'; place(e.clientY); };
-    const scroller = setInterval(() => { if (lastY < 90) window.scrollBy(0, -14); else if (lastY > (window.innerHeight || 800) - 90) window.scrollBy(0, 14); }, 30);
-    const finish = (commit) => {
-      if (done) return; done = true; clearInterval(scroller);
-      h.removeEventListener('pointermove', move); h.removeEventListener('pointerup', up); h.removeEventListener('pointercancel', cancel); document.removeEventListener('keydown', esc);
-      let at = 0; const kids = [...list.children].filter(c => c === ph || (c.classList && c.classList.contains('rc-group') && c !== card));
-      at = kids.indexOf(ph); const ids = kids.filter(c => c !== ph).map(c => c.dataset.gid);
-      ph.remove(); card.classList.remove('rc-dragging'); card.style.cssText = '';
-      if (commit) {
-        const order = rcOrderAfterDrop(ids, draggedId, at);
-        const before = cfg.groups.map(g => g.id).join();
-        if (order.join() !== before) { cfg.groups = order.map(id => find(id)).filter(Boolean); mark(); }
-      }
-      render();
-    };
-    const up = () => finish(true); const cancel = () => finish(false); const esc = (e) => { if (e.key === 'Escape') finish(false); };
-    h.addEventListener('pointermove', move); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', cancel); document.addEventListener('keydown', esc);
-  });
-
-  // ---- Rollen ziehen: aus dem Pool / zwischen Gruppen / zu Basis- und Suspendierungs-Rollen ----
-  const listOf = (where) => where === 'base' ? (cfg.baseRoleIds = cfg.baseRoleIds || []) : where === 'susp' ? (cfg.suspendRoleIds = cfg.suspendRoleIds || []) : null;
-  function moveRole(roleId, fromWhere, toWhere) {
-    if (!roleId || fromWhere === toWhere) return false;
-    // aus der Quelle entfernen
-    if (fromWhere !== 'pool') {
-      const l = listOf(fromWhere);
-      if (l) { const i = l.indexOf(roleId); if (i >= 0) l.splice(i, 1); }
-      else { const g = find(fromWhere); if (g) g.roles = g.roles.filter(r => r.roleId !== roleId); }
-    }
-    if (toWhere === 'pool') return true;
-    if (used().has(roleId)) return true; // steht schon woanders → nicht doppelt
-    const l2 = listOf(toWhere);
-    if (l2) l2.push(roleId);
-    else { const g2 = find(toWhere); if (!g2) return false; g2.roles.push({ roleId, label: '' }); open.add(g2.id); }
-    return true;
-  }
-  host.addEventListener('pointerdown', (ev) => {
-    const src = ev.target.closest && ev.target.closest('[data-drag-role]'); if (!src) return;
-    if (ev.target.closest('input,button,select,textarea,.rc-x')) return;
-    if (ev.button !== undefined && ev.button > 0) return;
-    const roleId = src.dataset.dragRole, fromWhere = src.dataset.from;
-    const sx = ev.clientX, sy = ev.clientY; let ghost = null, over = null, lastY = sy, scroller = null;
-    const target = (x, y) => { const el = document.elementFromPoint(x, y); const z = el && el.closest && el.closest('[data-drop]'); return z && host.contains(z) ? z : null; };
-    const begin = () => {
-      const label = src.querySelector('.rc-chip'); ghost = (label || src).cloneNode(true); ghost.classList.add('rc-ghost'); document.body.appendChild(ghost);
-      src.classList.add('rc-src'); host.classList.add('rc-dragmode');
-      scroller = setInterval(() => { if (lastY < 90) window.scrollBy(0, -14); else if (lastY > (window.innerHeight || 800) - 90) window.scrollBy(0, 14); }, 30);
-    };
-    const move = (e) => {
-      lastY = e.clientY;
-      if (!ghost) { if (Math.abs(e.clientX - sx) + Math.abs(e.clientY - sy) < 6) return; begin(); }
-      e.preventDefault();
-      ghost.style.left = (e.clientX + 12) + 'px'; ghost.style.top = (e.clientY + 8) + 'px';
-      const z = target(e.clientX, e.clientY);
-      if (z !== over) { if (over) over.classList.remove('rc-over'); over = z; if (over) over.classList.add('rc-over'); }
-    };
-    const end = (e, commit) => {
-      document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', cancel);
-      if (scroller) clearInterval(scroller);
-      if (over) over.classList.remove('rc-over');
-      host.classList.remove('rc-dragmode'); src.classList.remove('rc-src');
-      if (!ghost) return; ghost.remove();
-      if (!commit) return;
-      const z = target(e.clientX, e.clientY); if (!z) return;
-      const toWhere = z.dataset.drop === 'group' ? z.dataset.gid : z.dataset.drop;
-      if (moveRole(roleId, fromWhere, toWhere)) { mark(); render(); }
-    };
-    const up = (e) => end(e, true); const cancel = (e) => end(e, false);
-    document.addEventListener('pointermove', move, { passive: false }); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', cancel);
   });
 
   render();

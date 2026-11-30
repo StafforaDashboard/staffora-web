@@ -162,6 +162,16 @@
         </div>
 
         <div class="card">
+          <h3>Einlade-Panel in Discord</h3><p class="sub">Per Webhook: eine Karte mit „Staffora einladen“, Dashboard und Website. Erneut senden bearbeitet die Nachricht statt sie doppelt zu posten. Die Adresse wird verschlüsselt gespeichert und nie wieder angezeigt.</p>
+          <p class="sub" id="sysInvInfo"></p>
+          <div class="form-grid sys-hook">
+            <label class="field"><span>Webhook-Adresse</span><input class="input mono" id="sysInvHook" type="password" placeholder="https://discord.com/api/webhooks/…" autocomplete="off" spellcheck="false"></label>
+            <div class="form-actions"><button type="button" class="btn btn-primary" id="sysInvSave">Speichern</button><button type="button" class="btn btn-danger" id="sysInvDel">Entfernen</button><button type="button" class="btn" id="sysInvSend">Panel senden</button></div>
+          </div>
+          <div class="result" id="sysInvOut" aria-live="polite"></div>
+        </div>
+
+        <div class="card">
           <h3>Changelog &amp; Copyright</h3><p class="sub" id="sysHooks"></p>
           <p class="sub">Der Changelog wird bei jedem neuen Bot- oder Website-Update automatisch gesendet. Copyright nur, wenn du es hier auslöst.</p>
           <div class="form-grid sys-hook">
@@ -207,7 +217,7 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="/turnstile.js?v=1"></script>
-<script src="/api.js?v=ui16"></script>
-<script src="/staff.js?v=ui6"></script>
+<script src="/api.js?v=ui17"></script>
+<script src="/staff.js?v=ui7"></script>
 </body>
 </html>

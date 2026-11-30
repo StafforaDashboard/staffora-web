@@ -180,6 +180,8 @@ window.StafforaAPI = (function () {
     staffSystemCheck: function () { return req("/api/staff-portal/system/check", { method: "POST", body: {} }); },
     staffSystemSettings: function (body) { return req("/api/staff-portal/system/settings", { method: "PUT", body: body }); },
     staffSystemWebhook: function (url) { return req("/api/staff-portal/system/webhook", { method: "PUT", body: { url: url } }); },
+    staffSystemInviteWebhook: function (url) { return req("/api/staff-portal/system/invite-webhook", { method: "PUT", body: { url: url } }); },
+    staffSystemInviteSend: function () { return req("/api/staff-portal/system/invite/send", { method: "POST", body: {} }); },
     staffSystemCopyright: function () { return req("/api/staff-portal/system/copyright", { method: "POST", body: {} }); },
     staffSystemChangelog: function (version) { return req("/api/staff-portal/system/changelog", { method: "POST", body: { version: version || "" } }); },
     staffSystemPanelSend: function () { return req("/api/staff-portal/system/panel/send", { method: "POST", body: {} }); },
